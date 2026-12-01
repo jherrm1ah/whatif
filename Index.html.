@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whatif</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--tx2:#6e6e73;--ln:rgba(0,0,0,.08);--ac:#0071e3;--acfg:#fff;--fill:rgba(120,120,128,.12);--ok:#248a3d;--warn:#b25000;--sh:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.06);color-scheme:light;
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--tx2:#98989d;--ln:rgba(255,255,255,.1);--ac:#2997ff;--acfg:#000;--fill:rgba(120,120,128,.24);--ok:#30d158;--warn:#ff9f0a;--sh:0 0 0 .5px rgba(255,255,255,.06);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--tx2:#98989d;--ln:rgba(255,255,255,.1);--ac:#2997ff;--acfg:#000;--fill:rgba(120,120,128,.24);--ok:#30d158;--warn:#ff9f0a;--sh:0 0 0 .5px rgba(255,255,255,.06);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--f);font-size:17px;line-height:1.47;letter-spacing:-.022em;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 20px 120px}
+.mark{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:19px;letter-spacing:-.03em;height:52px}
+.mark span{display:flex;align-items:center;gap:8px}
+.back{font-size:16px;color:var(--ac);font-weight:500;padding:10px 0}
+h1{font-size:clamp(36px,8.5vw,54px);line-height:1.06;letter-spacing:-.045em;font-weight:700;margin:32px 0 14px}
+.lede{color:var(--tx2);font-size:19px;line-height:1.42;max-width:30em;margin-bottom:28px}
+.in{animation:in .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:22px;margin-bottom:16px}
+h2{font-size:26px;letter-spacing:-.035em;line-height:1.15;margin-bottom:4px}
+.small{font-size:14px;color:var(--tx2)}
+.sec{margin:38px 0 14px}
+textarea.q{width:100%;min-height:56px;resize:none;border:0;background:none;color:var(--tx);font:inherit;font-size:22px;font-weight:500;letter-spacing:-.028em;line-height:1.3;caret-color:var(--ac)}
+textarea.q:focus,#ttl:focus{outline:none}
+#ttl{display:block;resize:none;overflow:hidden;width:100%;border:0;background:none;color:var(--tx);font:inherit;font-size:26px;font-weight:700;letter-spacing:-.035em;line-height:1.2;caret-color:var(--ac)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{background:var(--ac);color:var(--acfg);padding:12px 24px;border-radius:980px;font-weight:600;font-size:16px;transition:opacity .2s,transform .15s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.4;cursor:default}
+.chip{padding:8px 14px;border-radius:980px;background:var(--fill);font-size:15px;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.err{color:var(--warn);font-size:15px;margin-top:12px}
+.li{display:block;width:100%;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:18px 20px;margin-bottom:12px}
+.li h3{font-size:19px;letter-spacing:-.03em;line-height:1.25}
+.li .meta{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-size:14px;color:var(--tx2);flex-wrap:wrap}
+.li button{padding:0;text-align:left}.li .del{font-size:13px;color:var(--tx2);padding:6px 0 2px}
+.grp{margin-top:20px}.gh{font-size:15px;font-weight:600;margin-bottom:4px}
+.ctl{padding:9px 0}
+.ctl .r{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:6px}
+.ctl .r b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;--p:50%;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--ac) var(--p),var(--fill) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ac)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 1px 4px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.read{font-size:20px;line-height:1.38;letter-spacing:-.025em;font-weight:500}
+.cards{display:grid;gap:12px}
+.sc{width:100%;display:block;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:20px;border:2px solid transparent;transition:border-color .25s}
+.sc[aria-pressed="true"]{border-color:var(--ac)}
+.sc .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sc h3{font-size:20px;letter-spacing:-.03em;line-height:1.2}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:980px;background:var(--fill);color:var(--tx2);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}
+.sc p{margin:4px 0 16px}
+.m{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m b{display:block;font-size:24px;letter-spacing:-.04em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.m span{font-size:13px;color:var(--tx2);line-height:1.25;display:block}
+.rng{margin-top:12px;font-size:13px;color:var(--tx2)}
+svg.tree{display:block;width:100%;max-width:560px;margin:10px auto 0;height:auto}
+.tp{cursor:pointer;transition:opacity .3s}.tp:not(.sel){opacity:.45}
+.ed{fill:none;stroke:var(--tx2);opacity:.4;transition:stroke-width .6s,stroke .3s}
+.tp.sel .ed{stroke:var(--ac);opacity:.85}
+.nd{fill:var(--fill)}.root{fill:var(--tx)}.tp.sel .pn{fill:var(--ac)}
+.t{font-size:12.5px;font-weight:600;fill:var(--tx);font-family:var(--f)}.rt{fill:var(--bg)}.tp.sel .pt{fill:var(--acfg)}
+.pct{font-size:16px;font-weight:700;fill:var(--tx);font-family:var(--f);letter-spacing:-.03em}
+.lab{font-size:12.5px;fill:var(--tx2);font-family:var(--f)}
+.bar{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.srow{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;padding:7px 0}
+.srow span{font-size:15px}
+.trk{position:relative;height:22px}
+.trk .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ln)}
+.trk b{position:absolute;height:8px;border-radius:4px;transition:left .5s,width .5s}
+.trk .up{top:1px;background:var(--ac)}.trk .dn{top:13px;background:var(--tx2);opacity:.5}
+.leg{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--tx2)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px}
+.need{font-size:18px;line-height:1.4;letter-spacing:-.02em}
+#splash,#onb{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);transition:opacity .45s}
+#splash.out{opacity:0;pointer-events:none;cursor:default}
+#splash{cursor:pointer}
+.sp-in{text-align:center;color:var(--tx)}
+.sp-ring{stroke-dasharray:239;stroke-dashoffset:239;animation:draw .9s cubic-bezier(.4,0,.2,1) .1s forwards}
+.sp-half{transform-origin:48px 48px;transform:scaleX(0);animation:sweep .7s cubic-bezier(.2,.7,.2,1) .8s forwards}
+.sp-ghost{transform-origin:48px 48px;transform:scaleX(0);opacity:.22;animation:sweep .7s cubic-bezier(.2,.7,.2,1) 1.25s forwards}
+.sp-word{font-size:42px;font-weight:700;letter-spacing:-.045em;margin-top:22px;opacity:0;animation:rise .6s ease 1.5s forwards}
+.sp-tag{color:var(--tx2);font-size:17px;margin-top:6px;opacity:0;animation:rise .6s ease 1.85s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes sweep{to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.sp-ring{stroke-dashoffset:0}.sp-half,.sp-ghost{transform:none}.sp-word,.sp-tag{opacity:1}}
+#onb{display:flex;justify-content:center;align-items:stretch;padding:0 24px}
+.ob-w{display:flex;flex-direction:column;width:100%;max-width:520px;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 calc(env(safe-area-inset-bottom,0px) + 24px)}
+.ob-top{display:flex;justify-content:flex-end;height:36px}
+.ob-body{flex:1;display:flex;flex-direction:column;justify-content:center;animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+.ob-body h2{font-size:clamp(32px,8vw,42px);letter-spacing:-.04em;line-height:1.08;margin-bottom:14px}
+.ob-body p.d{color:var(--tx2);font-size:19px;line-height:1.42;margin-bottom:28px}
+.ob-foot{display:flex;align-items:center;justify-content:space-between;padding-top:16px}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--fill);transition:width .3s,background .3s}.dots i.on{width:24px;background:var(--tx)}
+.ex{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:18px 20px}
+.ex .tg{font-size:13px;color:var(--tx2);margin-bottom:10px}
+.ex q{font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.25;quotes:"“" "”"}
+.eb{margin:14px 0}.eb .l{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.eb .tk{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.eb .tk i{display:block;height:100%;background:var(--ac);border-radius:4px;transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) .15s both}
+.er{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:16px;border-top:1px solid var(--ln)}.er:first-of-type{border-top:0}.er b{font-weight:600}
+.vh{display:block;font-size:28px;letter-spacing:-.035em;line-height:1.15;font-weight:700;margin-bottom:10px}
+.vb{display:block;font-size:18px;color:var(--tx2);font-weight:400;line-height:1.4}
+.hint{font-size:13px;color:var(--tx2);line-height:1.35;margin:-2px 0 4px}
+.fresh{background:var(--fill);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-size:15px;line-height:1.4;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fresh b{font-weight:600}
+.src{font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:980px;background:var(--fill);color:var(--tx2);margin-left:6px;vertical-align:1px;white-space:nowrap}.src.me{background:var(--ac);color:var(--acfg)}
+.ax{font-size:11px;fill:var(--tx2);font-family:var(--f)}
+.chip[aria-pressed="true"]{background:var(--ac);color:var(--acfg)}
+.cmp{display:grid}.cmp>div{padding:9px 10px 9px 0;border-top:1px solid var(--ln);font-size:15px;font-variant-numeric:tabular-nums}
+.cmp .h{border-top:0;font-weight:600;line-height:1.25}.cmp .h small{display:block;font-weight:400;color:var(--tx2);font-size:12px}
+.cmp .k{color:var(--tx2);font-size:14px}.cmp .w{color:var(--warn);font-weight:600}
+.tr{font-size:16px;line-height:1.4;margin-top:10px}.tr b{font-weight:600}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--ln);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}
+#tabs .tw{display:flex;width:100%;max-width:520px}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:500;color:var(--tx2);text-align:center}
+#tabs button[aria-current="true"]{color:var(--ac)}
+.av{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--acfg);display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
+.fld{width:100%;border:0;background:var(--fill);border-radius:12px;padding:12px 14px;color:var(--tx);font:inherit;font-size:17px;caret-color:var(--ac)}
+.ta{width:100%;min-height:130px;margin-top:12px;border:0;background:var(--fill);border-radius:14px;padding:12px;color:var(--tx);font:13px/1.4 ui-monospace,Menlo,monospace}
+.pg h1{font-size:clamp(32px,8vw,44px);margin:20px 0 20px}
+.subbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);margin:0 -20px 4px;padding:8px 20px 10px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:600;border-radius:8px;color:var(--tx2)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.subbar .chips{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.subbar .chips::-webkit-scrollbar{display:none}.subbar .chip{white-space:nowrap;padding:7px 12px}.subbar .small{white-space:nowrap}.fresh .chip{white-space:nowrap}
+#edit[data-v="ov"]>[data-g]:not([data-g="ov"]),#edit[data-v="ex"]>[data-g]:not([data-g="ex"]),#edit[data-v="rk"]>[data-g]:not([data-g="rk"]),#edit[data-v="tr"]>[data-g]:not([data-g="tr"]){display:none!important}
+#setup,#coach{position:fixed;inset:0;z-index:51;background:var(--bg);display:flex;justify-content:center;padding:0 24px}
+#setup .ob-top,#coach .ob-top{justify-content:space-between}
+#coBody h2{font-size:30px;letter-spacing:-.035em}
+.big{font-size:48px;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:10px 0 4px}
+.prog{height:3px;border-radius:2px;background:var(--fill);overflow:hidden}.prog i{display:block;height:100%;background:var(--ac);transition:width .3s}
+#suBody .chips{margin-top:16px}
+.hr{border:0;border-top:1px solid var(--ln);margin:16px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){.card{padding:18px}.sc{padding:16px}.srow{grid-template-columns:104px 1fr}.m b{font-size:21px}}
+</style>
+</head>
+<body>
+<div id="splash" role="img" aria-label="Whatif">
+  <div class="sp-in">
+    <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><circle class="sp-ring" cx="48" cy="48" r="38" fill="none" stroke="currentColor" stroke-width="4"/><path class="sp-half" d="M48 10a38 38 0 0 1 0 76z" fill="currentColor"/><path class="sp-ghost" d="M48 10a38 38 0 0 0 0 76z" fill="currentColor"/></svg>
+    <div class="sp-word">Whatif</div>
+    <div class="sp-tag">See the consequences before you decide.</div>
+  </div>
+</div>
+<div id="onb" role="dialog" aria-label="How Whatif works" hidden>
+  <div class="ob-w">
+    <div class="ob-top"><button class="back" id="obSkip">Skip</button></div>
+    <div class="ob-body" id="obBody"></div>
+    <div class="ob-foot"><div class="dots" id="dots" aria-hidden="true"></div><button class="btn" id="obNext">Continue</button></div>
+  </div>
+</div>
+<div id="setup" role="dialog" aria-label="Set up Whatif" hidden><div class="ob-w"><div class="ob-top"><button class="back" id="suBack" hidden>Back</button><span></span><button class="back" id="suSkip">Skip</button></div><div class="ob-body" id="suBody"></div><div class="ob-foot"><div class="dots" id="suDots" aria-hidden="true"></div><button class="btn" id="suNext">Continue</button></div></div></div>
+<div id="coach" role="dialog" aria-label="Walkthrough" hidden><div class="ob-w"><div class="ob-top"><button class="back" id="coBack" hidden>Back</button><span></span><button class="back" id="coSkip">Finish later</button></div><div class="prog"><i id="coP" style="width:0"></i></div><div class="ob-body" id="coBody"></div><div class="ob-foot"><span></span><button class="btn" id="coNext">Confirm</button></div></div></div>
+<div class="wrap">
+  <div class="mark"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>Whatif</span><button class="back" id="back" hidden>Decisions</button></div>
+
+  <div id="home">
+    <p class="small" id="hello" style="margin-top:12px"></p>
+    <div class="in"><h1>See the consequences before you decide.</h1>
+    <p class="lede">Describe a decision. Whatif finds your real options and shows how each one could play out, with the odds.</p><button class="back" id="how" style="margin:-22px 0 14px">How Whatif works</button></div>
+    <div class="card">
+      <textarea class="q" id="ask" placeholder="What are you deciding?" aria-label="Your decision"></textarea>
+      <div class="row" style="margin-top:6px"><span class="small" id="askNote">Be specific. Whatif will guess the numbers, and you can change every one.</span><button class="btn" id="go" disabled>Structure it</button></div>
+      <p class="err" id="err" hidden></p>
+      <div class="chips"><span class="small" style="flex:1 0 100%">Or start from</span><button class="chip" data-p="biz">Start a business</button><button class="chip" data-p="move">Take a job in a new city</button></div>
+    </div>
+    <div class="card" id="setupCard" hidden><div class="row"><div style="flex:1 1 200px"><div class="gh" style="margin:0">Make it about you</div><p class="small" style="margin-top:2px">Add your savings and monthly numbers.</p></div><button class="btn" id="suGo">Start</button></div></div>
+    <button class="back" id="scanGo" style="margin:-6px 0 0">Not sure? Explore opportunities</button>
+    <div class="sec" id="savedH" hidden><h2>Your decisions</h2></div>
+    <div id="saved"></div>
+  </div>
+
+  <div id="scan" class="pg" hidden></div>
+  <div id="insights" class="pg" hidden></div>
+  <div id="profile" class="pg" hidden></div>
+  <div id="settings" class="pg" hidden></div>
+
+  <div id="edit" data-v="ov" hidden>
+    <div class="subbar"><div class="seg" id="seg"><button data-v="ov" aria-pressed="true">Overview</button><button data-v="ex" aria-pressed="false">Explore</button><button data-v="rk" aria-pressed="false">Risks</button><button data-v="tr" aria-pressed="false">Track</button></div><div class="chips" id="hz"></div></div>
+    <div class="card"><textarea id="ttl" rows="1" aria-label="Decision title" spellcheck="false"></textarea>
+      <div class="fresh" id="fresh" hidden><span style="flex:1 1 100%"><b>Make this about you.</b> These results use typical guesses. Two quick numbers and they update instantly.</span><div style="display:flex;gap:8px;flex:1 1 100%"><input class="fld" id="qsSav" type="number" inputmode="numeric" min="0" placeholder="Savings $" aria-label="Your savings in dollars" style="margin:0;min-width:0;padding-left:12px;padding-right:8px;font-size:15px"><input class="fld" id="qsSur" type="number" inputmode="numeric" placeholder="Monthly $" aria-label="Money left over each month in dollars" style="margin:0;min-width:0;padding-left:12px;padding-right:8px;font-size:15px"></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="freshApply">Update results</button><button class="chip" id="freshGo">Tour</button><button class="chip" id="freshOk">Dismiss</button></span></div>
+      <div id="gctl"></div></div>
+    <div class="sec"><h2>The short version</h2></div>
+    <div class="card"><p class="read" id="read"></p><p class="small" style="margin-top:14px">Whatif shows possibilities based on your assumptions. It isn’t financial advice.</p></div>
+    <div class="chips" id="shareRow" style="margin-top:12px"><button class="chip" id="shImg">Save as image</button><button class="chip" id="shTxt">Copy summary</button><span class="small" id="shMsg" style="align-self:center"></span></div>
+    <div class="card" id="intel" style="margin-top:16px"></div>
+    <div class="card" id="one" style="margin-top:16px"></div>
+    <div class="cards" id="cards"></div>
+    <div class="card" id="whyc" style="margin-top:16px"><details id="whyBox"><summary class="gh" style="margin:0;cursor:pointer;list-style:none">Why these numbers? <span style="font-weight:400;text-transform:none;letter-spacing:0">Tap to see</span></summary><div id="whyBody"></div></details></div>
+    <div class="card" style="margin-top:16px"><div class="gh" id="oh"></div><div id="octl"></div></div>
+    <div class="sec"><h2>The decision tree</h2><p class="small">Line thickness shows likelihood at <span id="hzt">3 years</span>. Tap a path to focus it.</p></div>
+    <div class="card"><svg class="tree" id="tree" role="img" aria-label="Decision tree"></svg>
+      <p class="small" style="margin-top:12px">Pays off: you end up with at least as much cash as if you stayed put. Falls short: it works, but you’re behind. Doesn’t work out: the path fails and you take the fallback monthly effect.</p></div>
+    <div class="sec"><h2>Your cash over time</h2><p class="small" id="chartFor"></p></div>
+    <div class="card"><svg class="tree" id="chart" viewBox="0 0 360 220" role="img" aria-label="Cash over time"></svg>
+      <div class="leg"><span><i style="background:var(--ac)"></i>Typical path</span><span><i style="background:var(--ac);opacity:.25"></i>Likely range (middle 80%)</span><span><i style="background:var(--tx2)"></i>If you stay put</span></div>
+      <p class="need" id="low" style="margin-top:18px"></p></div>
+    <div class="sec"><h2>What moves the result</h2><p class="small" id="sensFor"></p></div>
+    <div class="card"><div id="sens"></div>
+      <div class="leg"><span><i style="background:var(--ac)"></i>Input rises 25%</span><span><i style="background:var(--tx2);opacity:.5"></i>Input falls 25%</span></div>
+      <p class="need" id="need" style="margin-top:20px"></p></div>
+    <div class="sec"><h2>Blind spots</h2><p class="small" id="bsFor"></p></div>
+    <div class="card" id="blind"></div>
+    <div class="sec" id="alt"><h2>Alternative futures</h2><p class="small" id="altFor"></p></div>
+    <div class="card"><div class="gh" style="margin-top:0">What if…</div><div class="chips" id="whatif" style="margin-top:8px"></div><div id="cmp" style="margin-top:20px"></div></div>
+    <div class="sec"><h2>Stress test</h2><p class="small" id="stFor"></p></div>
+    <div class="card" id="stress"></div>
+    <div class="sec"><h2>Decision radar</h2><p class="small">Track whether reality is still matching your plan.</p></div>
+    <div class="card" id="radar"></div>
+    <div class="sec"><h2>Decision record</h2></div>
+    <div class="card" id="rec"></div>
+  </div>
+</div>
+
+<nav id="tabs" aria-label="Main"><div class="tw">
+  <button data-t="home" aria-current="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Decisions</button>
+  <button data-t="insights"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Insights</button>
+  <button data-t="profile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
+  <button data-t="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>Settings</button>
+</div></nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const H = 36, N = 1500, KEY = 'mirror.decisions.v2';
+const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const r = rng(7), Z = new Float64Array(N), U1 = new Float64Array(N), U2 = new Float64Array(N);
+for (let i = 0; i < N; i++) { Z[i] = Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r()); U1[i] = r(); U2[i] = r(); }
+const money = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? s + '$' + (a / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'k' : s + '$' + Math.round(a); };
+const pc = v => Math.round(v * 100) + '%';
+const lvl = v => v < 34 ? 'Low' : v < 67 ? 'Moderate' : 'High';
+
+const GC = [['sav', 'Savings', 0, 300000, 1000, money], ['sur', 'Monthly surplus today (income minus spending)', -3000, 10000, 100, money], ['tol', 'Chance of running out of money you’ll accept', 5, 40, 1, v => v + '%']];
+const OC = [['up', 'One-time cost', 0, 100000, 500, money], ['e0', 'Monthly effect at the start', -10000, 10000, 100, money], ['mo', 'Monthly effect once it matures', -10000, 15000, 100, money], ['ramp', 'Months to mature', 1, 36, 1, v => v + ' months'], ['fail', 'Chance it doesn’t work out', 0, 90, 1, v => v + '%'], ['fm', 'Monthly effect if it doesn’t work out', -10000, 5000, 100, money], ['unc', 'Uncertainty of the payoff', 0, 100, 5, lvl], ['wait', 'Months before starting', 0, 24, 1, v => v + ' months']];
+const HINTS = {
+  sav: 'Money you could spend if things go wrong.',
+  sur: 'What’s left each month after your spending today. Use a negative number if you spend more than you earn.',
+  tol: 'How much risk of running short of cash you can live with. Lower is more cautious.',
+  up: 'What it costs to get started, paid once.',
+  e0: 'How your monthly cash changes right away, compared with today. Negative means worse.',
+  mo: 'How your monthly cash changes once it’s up and running, compared with today.',
+  ramp: 'How long it takes to go from the starting effect to the full one.',
+  fail: 'The chance this path doesn’t pan out at all.',
+  fm: 'Your monthly cash change if it fails.',
+  unc: 'How far the real payoff could land from your estimate. High means a wider spread.',
+  wait: 'Delay before you begin. Your surplus keeps building savings in the meantime.'
+};
+const PRESETS = {
+  biz: { title: 'Leave my job and start a business', g: { sav: 30000, sur: 2000, tol: 15 }, o: [
+    { name: 'Leave now', desc: 'Maximum time for the business, maximum financial risk.', up: 0, e0: -6000, mo: 2500, ramp: 14, fail: 30, fm: -4000, unc: 55 },
+    { name: 'Build on the side', desc: 'Slower growth, more financial stability.', up: 0, e0: -400, mo: 1800, ramp: 26, fail: 20, fm: -400, unc: 40 },
+    { name: 'Save for six months first', desc: 'Lower risk, delayed execution.', up: 0, e0: -300, mo: 2500, ramp: 32, fail: 25, fm: -1500, unc: 50 }] },
+  move: { title: 'Take a job in a new city', g: { sav: 15000, sur: 1200, tol: 15 }, o: [
+    { name: 'Take the offer', desc: 'A higher salary, with a move and a fresh start.', up: 6000, e0: -900, mo: 1400, ramp: 8, fail: 15, fm: -1200, unc: 30 },
+    { name: 'Negotiate and stay', desc: 'Use the offer to improve your current role.', up: 0, e0: 0, mo: 450, ramp: 3, fail: 35, fm: 0, unc: 20 }] }
+};
+
+let db = load(KEY, []), cur = null, sel = 0, P = null;
+
+function sim(g, o, h, cols) {
+  const sg = .15 + o.unc * .007, pf = o.fail / 100, w = o.wait || 0, base = g.sav + g.sur * h, ends = new Float64Array(N);
+  let ok = 0, fl = 0, ru = 0;
+  for (let i = 0; i < N; i++) {
+    const m = Math.exp(sg * Z[i] - sg * sg / 2), failAt = U1[i] < pf ? Math.floor(U2[i] * H) + w : 999;
+    let cash = g.sav - (w ? 0 : o.up), ruined = cash < 0, failed = false;
+    for (let t = 0; t < h; t++) {
+      if (w && t === w) cash -= o.up;
+      if (t >= failAt) failed = true;
+      const k = Math.pow(Math.min(1, Math.max(0, t - w + 1) / o.ramp), 1.3);
+      cash += g.sur + (t < w ? 0 : failed ? o.fm : o.e0 + (o.mo * m - o.e0) * k);
+      if (cash < 0) ruined = true;
+      if (cols) cols[t][i] = cash;
+    }
+    ends[i] = cash; if (ruined) ru++;
+    if (failed) fl++; else if (cash > base + 1) ok++;
+  }
+  ends.sort();
+  return { th: ok / N, fl: fl / N, ru: ru / N, med: ends[N >> 1], lo: ends[N * .1 | 0], hi: ends[N * .9 | 0], base };
+}
+const run = (g, o, h = HZ) => sim(g, o, h);
+const fixSt = x => (x.st = Math.max(0, 1 - x.th - x.fl), x);
+
+function need(g, o) {
+  const lim = g.tol / 100; let lo = 0, hi = 1e6;
+  if (run({ ...g, sav: hi }, o).ru > lim) return null;
+  for (let i = 0; i < 11; i++) { const mid = (lo + hi) / 2; run({ ...g, sav: mid }, o).ru > lim ? lo = mid : hi = mid; }
+  return Math.ceil(hi / 1000) * 1000;
+}
+const SENS = [['g', 'sav', 'Savings'], ['g', 'sur', 'Monthly surplus'], ['o', 'up', 'One-time cost'], ['o', 'mo', 'Matured payoff'], ['o', 'ramp', 'Time to mature'], ['o', 'fail', 'Chance it fails'], ['o', 'unc', 'Uncertainty']];
+function sens(g, o) {
+  const b = run(g, o).th;
+  const f = (w, k, s) => w === 'g' ? run({ ...g, [k]: g[k] * s }, o).th - b : run(g, { ...o, [k]: Math.min(k === 'fail' ? 100 : 1e9, o[k] * s) }).th - b;
+  return SENS.map(([w, k, l]) => ({ l, up: f(w, k, 1.25), dn: f(w, k, .75) })).sort((a, b) => Math.max(Math.abs(b.up), Math.abs(b.dn)) - Math.max(Math.abs(a.up), Math.abs(a.dn)));
+}
+
+/* app shell: tabs, insights, profile, settings */
+const prof = Object.assign({ name: '', sav: 20000, sur: 1000, tol: 15, set: false }, load('mirror.profile', {}));
+const sset = Object.assign({ theme: 'system', hz: 36 }, load('mirror.settings', {}));
+const applyTheme = () => { const r = document.documentElement; if (sset.theme === 'system') r.removeAttribute('data-theme'); else r.dataset.theme = sset.theme; };
+applyTheme();
+let from = 'home';
+const VIEWS = ['home', 'insights', 'profile', 'settings', 'edit', 'scan'];
+function show(v) { VIEWS.forEach(x => $('#' + x).hidden = x !== v); $('#back').hidden = v !== 'edit' && v !== 'scan'; $('#back').textContent = from === 'insights' ? 'Insights' : 'Decisions'; window.scrollTo({ top: 0 }); }
+function tab(t) {
+  from = t; show(t);
+  document.querySelectorAll('#tabs [data-t]').forEach(b => b.setAttribute('aria-current', b.dataset.t === t));
+  ({ home: drawHome, insights: drawIns, profile: drawProf, settings: drawSet })[t]();
+  if (t === 'home') $('#setupCard').hidden = !!prof.set;
+  if (t === 'home') $('#hello').textContent = prof.name ? 'Welcome back, ' + prof.name + '.' : '';
+}
+document.querySelectorAll('#tabs [data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
+
+function drawIns() {
+  const L = db.map(d => { const rs = d.o.map(o => fixSt(run(d.g, o, 36))), bi = rs.reduce((m, x, i) => x.th > rs[m].th ? i : m, 0); return { d, bi, x: rs[bi], over: rs[bi].ru > d.g.tol / 100 }; });
+  const done = L.filter(l => l.d.choice), over = L.filter(l => l.over), match = done.filter(l => l.d.choice === l.d.o[l.bi].name);
+  const row = (l, sub) => `<button class="li" data-open="${l.d.id}" style="margin-bottom:10px"><h3>${esc(l.d.title)}</h3><div class="meta"><span>${sub}</span></div></button>`;
+  const note = t => `<div class="card"><p class="need">${t}</p></div>`;
+  $('#insights').innerHTML = '<h1>Insights</h1><p class="lede">Patterns across your saved decisions, measured at 3 years.</p>' + (!L.length ? note('Save a decision to see patterns here. Start one from the Decisions tab.') :
+    `<div class="card"><div class="m"><div><b>${L.length}</b><span>Saved</span></div><div><b>${done.length}</b><span>Decided</span></div><div><b>${over.length}</b><span>Above your limit</span></div></div></div>
+    <div class="sec"><h2>Needs attention</h2></div>` + (over.length ? over.map(l => row(l, `${esc(l.d.o[l.bi].name)}: ${pc(l.x.ru)} risk vs your ${l.d.g.tol}% limit`)).join('') : note('Every best-odds path is within its limit.')) +
+    '<div class="sec"><h2>Your choices</h2></div>' + (done.length ? `<div class="card"><p class="read">${match.length} of ${done.length} chosen paths were also the best-odds path.</p><p class="small" style="margin-top:10px">Best odds isn’t always best for you. Risk, timing and what you value matter too.</p></div>` + done.map(l => row(l, `Chose ${esc(l.d.choice)} · Whatif favored ${esc(l.d.o[l.bi].name)}`)).join('') : note('Record what you decide in a decision’s record to compare your choices with the simulation.')));
+}
+$('#insights').onclick = e => { const o = e.target.closest('[data-open]'); if (o) openDecision(db.find(d => d.id === o.dataset.open)); };
+
+const PS = [['sav', 'Savings', 0, 300000, 1000, money], ['sur', 'Monthly surplus', -3000, 10000, 100, money], ['tol', 'Risk you’ll accept', 5, 40, 1, v => v + '%']];
+const ini = () => (Array.from(prof.name || 'M')[0] || 'M').toUpperCase();
+function drawProf() {
+  const done = db.filter(d => d.choice).length, fut = db.reduce((n, d) => n + d.o.length * N, 0);
+  $('#profile').innerHTML = `<h1>Profile</h1><div class="card"><div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:nowrap"><div class="av" id="av">${esc(ini())}</div><input class="fld" id="pname" placeholder="Your name" maxlength="30" value="${esc(prof.name)}" aria-label="Your name"></div></div>
+  <div class="card"><div class="m"><div><b>${db.length}</b><span>Decisions</span></div><div><b>${done}</b><span>Decided</span></div><div><b>${fut.toLocaleString()}</b><span>Futures simulated</span></div></div></div>
+  <div class="sec"><h2>Your defaults</h2><p class="small">New decisions start from these numbers instead of typical guesses.</p></div>
+  <div class="card">` + PS.map(([k, l, mn, mx, st, f]) => `<div class="ctl"><div class="r"><span>${l}</span><b id="pv-${k}">${f(prof[k])}</b></div><input type="range" id="pi-${k}" min="${mn}" max="${mx}" step="${st}" value="${prof[k]}" aria-label="${l}" style="--p:${(prof[k] - mn) / (mx - mn) * 100}%"></div>`).join('') + '</div>' + `<div class="card"><div class="gh" style="margin-top:0">Or type exact numbers</div><div style="display:flex;gap:8px;margin-top:8px"><input class="fld" id="pxs" type="number" inputmode="numeric" min="0" value="${prof.set ? prof.sav : ''}" placeholder="Savings $" aria-label="Savings in dollars" style="margin:0"><input class="fld" id="pxu" type="number" inputmode="numeric" value="${prof.set ? prof.sur : ''}" placeholder="Per month $" aria-label="Money left over each month in dollars" style="margin:0"></div><div class="chips" style="margin-top:14px"><button class="chip" id="pApply">Apply to my decisions</button><button class="chip" id="pReset">Reset to typical</button></div><p class="small" id="pMsg" style="margin-top:8px">Changing defaults only affects new decisions. Apply updates the ones you already have, but never overwrites numbers you set yourself.</p></div>` + patterns();
+  $('#pname').oninput = e => { prof.name = e.target.value.trim(); $('#av').textContent = ini(); store('mirror.profile', prof); };
+  const clampP = (k, v) => { const d = PS.find(x => x[0] === k); return Math.min(d[3], Math.max(d[2], v)); };
+  [['#pxs', 'sav'], ['#pxu', 'sur']].forEach(([id, k]) => $(id).onchange = e => { if (e.target.value === '') return; prof[k] = clampP(k, +e.target.value); prof.set = true; store('mirror.profile', prof); drawProf(); });
+  $('#pApply').onclick = () => {
+    let n = 0;
+    db.forEach(d => { const s = d.set || {}; let ch = false; ['sav', 'sur', 'tol'].forEach(k => { if (!s[k] && d.g[k] !== prof[k]) { d.g[k] = prof[k]; ch = true; } }); if (ch) n++; });
+    store(KEY, db);
+    $('#pMsg').textContent = n ? `Updated ${n} decision${n > 1 ? 's' : ''}. Numbers you set yourself were left alone.` : 'Nothing to update. Your decisions already match, or you set those numbers yourself.';
+  };
+  $('#pReset').onclick = () => { Object.assign(prof, { sav: 20000, sur: 1000, tol: 15, set: false }); store('mirror.profile', prof); drawProf(); };
+  PS.forEach(([k, l, mn, mx, st, f]) => { const el = $('#pi-' + k); el.oninput = () => { prof[k] = +el.value; prof.set = true; $('#pv-' + k).textContent = f(prof[k]); el.style.setProperty('--p', (prof[k] - mn) / (mx - mn) * 100 + '%'); store('mirror.profile', prof); }; });
+}
+
+function drawSet() {
+  const seg = (k, items) => '<div class="chips" style="margin-top:10px">' + items.map(([v, l]) => `<button class="chip" data-s="${k}" data-v="${v}" aria-pressed="${String(sset[k]) === String(v)}">${l}</button>`).join('') + '</div>';
+  $('#settings').innerHTML = `<h1>Settings</h1>
+  <div class="card"><div class="gh">Appearance</div>${seg('theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+  <div class="card"><div class="gh">Default replay horizon</div><p class="small">Where decisions open until you change them.</p>${seg('hz', HZS.map(h => [h, h + ' mo']))}</div>
+  <div class="card"><div class="gh">Your data</div><p class="small">Decisions are stored on this device only. Copy an export to keep or move them.</p>
+    <div class="chips"><button class="chip" id="xp">Show export</button><button class="chip" id="im">Import from text</button><button class="chip" id="wipe">Delete all decisions</button></div>
+    <textarea class="ta" id="xdata" hidden aria-label="Export or import data"></textarea><p class="small" id="xmsg" style="margin-top:8px"></p></div>
+  <div class="card"><div class="gh">Plan</div><p class="small">Early access: every Whatif Pro feature is included while Whatif is in preview. Free and Pro limits are already built into the app; no billing is connected.</p></div>
+  <div class="card"><div class="gh">Help</div><div class="chips"><button class="chip" id="how2">How Whatif works</button><button class="chip" id="redo">Guided setup</button></div><p class="small" style="margin-top:14px">Whatif shows scenarios based on your assumptions. They are not predictions or financial advice. Version 3.</p></div>`;
+}
+$('#settings').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.s) { sset[b.dataset.s] = b.dataset.s === 'hz' ? +b.dataset.v : b.dataset.v; store('mirror.settings', sset); applyTheme(); drawSet(); return; }
+  const ta = $('#xdata'), msg = t => $('#xmsg').textContent = t;
+  if (b.id === 'xp') { ta.hidden = false; ta.value = JSON.stringify({ v: 3, db }); ta.select(); msg('Copy this text and keep it somewhere safe.'); }
+  if (b.id === 'im') {
+    if (ta.hidden || !ta.value.trim()) { ta.hidden = false; ta.value = ''; ta.focus(); msg('Paste an export, then tap Import again.'); return; }
+    try {
+      const j = JSON.parse(ta.value), ok = (Array.isArray(j.db) ? j.db : []).filter(d => d && typeof d.title === 'string' && d.g && Array.isArray(d.o) && d.o.length > 1);
+      if (!ok.length) throw 0;
+      ok.forEach((d, i) => {
+        db.push({ id: 'd' + Date.now() + i, title: d.title.slice(0, 60), updated: Date.now(), created: +d.created || Date.now(), choice: typeof d.choice === 'string' ? d.choice : null, chosenAt: +d.chosenAt || null,
+          g: { sav: cl(d.g.sav, 0, 3e5, 0), sur: cl(d.g.sur, -3e3, 1e4, 0), tol: cl(d.g.tol, 5, 40, 15) },
+          o: d.o.slice(0, 4).map(x => ({ name: String(x.name || 'Option').slice(0, 24), desc: String(x.desc || '').slice(0, 80), up: cl(x.up, 0, 1e5, 0), e0: cl(x.e0, -1e4, 1e4, 0), mo: cl(x.mo, -1e4, 15e3, 0), ramp: Math.round(cl(x.ramp, 1, 36, 12)), fail: Math.round(cl(x.fail, 0, 90, 25)), fm: cl(x.fm, -1e4, 5e3, 0), unc: cl(x.unc, 0, 100, 50), wait: Math.round(cl(x.wait, 0, 24, 0)) })) });
+      });
+      store(KEY, db); msg(ok.length + ' decisions imported.');
+    } catch (x) { msg('That doesn’t look like a Whatif export.'); }
+  }
+  if (b.id === 'wipe') { if (b.dataset.arm) { db = []; store(KEY, db); msg('All decisions deleted.'); b.textContent = 'Delete all decisions'; delete b.dataset.arm; } else { b.dataset.arm = 1; b.textContent = 'Tap again to delete everything'; } }
+  if (b.id === 'how2') showOnb(0);
+  if (b.id === 'redo') showSetup(0);
+};
+
+/* replay, what-if, stress test, one change, compare, record */
+let HZ = 36;
+const HZS = [3, 6, 12, 24, 36], PCOL = ['--ac', '--ok', '--warn', '--tx'];
+const HL = h => h < 12 ? h + ' months' : h === 12 ? '1 year' : h / 12 + ' years';
+const fmtD = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const clone = x => JSON.parse(JSON.stringify(x));
+const VAR = {
+  wait: { l: 'Wait 6 months', d: 'Wait six months before starting', f: (g, o) => [g, { ...o, wait: (o.wait || 0) + 6 }] },
+  small: { l: 'Start smaller', d: 'Start at half the scale', f: (g, o) => [g, { ...o, up: o.up * .5, e0: o.e0 * .5, mo: o.mo * .6, fm: o.fm * .5 }] },
+  keep: { l: 'Keep current income', d: 'Keep your current income while you build it', f: (g, o) => [g, { ...o, e0: o.e0 * .25, fm: o.fm * .25, mo: o.mo * .7, ramp: Math.min(36, Math.round(o.ramp * 1.5)) }] },
+  cut: { l: 'Spend $300 less', d: 'Cut spending by $300 a month', f: (g, o) => [{ ...g, sur: g.sur + 300 }, o] },
+  cost: { l: 'Expenses +$500/mo', d: 'Expenses rise $500 a month', f: (g, o) => [{ ...g, sur: g.sur - 500 }, o] },
+  inc: { l: 'Income +$500/mo', d: 'Income rises $500 a month', f: (g, o) => [{ ...g, sur: g.sur + 500 }, o] },
+  fail: { l: 'It fails', d: 'It fails', f: (g, o) => [g, { ...o, fail: 100 }] }
+};
+const ONE = ['wait', 'small', 'keep', 'cut'];
+const ST = [
+  ['Unexpected expense', 'A one-time bill of about 15% of your savings', (g, o) => [g, { ...o, up: o.up + Math.max(2000, Math.round(g.sav * .15 / 500) * 500) }]],
+  ['Slower start', 'It takes twice as long to pay off', (g, o) => [g, { ...o, ramp: Math.min(72, o.ramp * 2) }]],
+  ['Weaker payoff', 'The matured payoff is 30% lower', (g, o) => [g, { ...o, mo: o.mo * .7 }]],
+  ['Higher costs', 'Costs run $500 a month higher', (g, o) => [g, { ...o, e0: o.e0 - 500, mo: o.mo - 500, fm: o.fm - 500 }]],
+  ['Income shock', 'You lose $1,000 a month of current income', (g, o) => [{ ...g, sur: g.sur - 1000 }, o]],
+  ['It fails', 'The path fails at a random point', (g, o) => [g, { ...o, fail: 100 }]],
+  ['Several at once', 'Expense, slower start and weaker payoff together', (g, o) => ST[2][2](...ST[1][2](...ST[0][2](g, o)))]
+];
+function prep(d) {
+  d.o.forEach(o => { o.wait = o.wait || 0; });
+  if (!d.orig) { d.created = d.created || d.updated; d.orig = { g: clone(d.g), o: clone(d.o), res: d.o.map(o => { const x = run(d.g, o, 36); return { name: o.name, th: x.th, ru: x.ru }; }) }; }
+  d.alts = (d.alts || []).filter(a => d.o[a.k] && VAR[a.key]); HZ = d.hz || sset.hz; store(KEY, db); paintHz();
+}
+function paintHz() { $('#hz').innerHTML = '<span class="small" style="align-self:center">Replay to</span>' + HZS.map(h => `<button class="chip" data-h="${h}" aria-pressed="${h === HZ}">${h} mo</button>`).join(''); }
+$('#hz').onclick = e => { const b = e.target.closest('[data-h]'); if (b) { HZ = +b.dataset.h; cur.hz = HZ; persist(); paintHz(); calc(); } };
+function addAlt(key, scroll) {
+  if (!cur.alts.some(a => a.key === key && a.k === sel)) { cur.alts.push({ key, k: sel }); if (cur.alts.length > 3) cur.alts.shift(); persist(); }
+  drawCmp(); if (scroll) { setV('ex'); $('#alt').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+function drawExtra() { const g = cur.g, o = cur.o[sel], lim = g.tol / 100, b = run(g, o); drawOne(g, o, b, lim); drawStress(g, o, b, lim); drawCmp(); drawRec(); drawIntel(); drawBlind(g, o, b); drawRadar(); }
+
+function drawOne(g, o, b, lim) {
+  let best = null;
+  ONE.forEach(k => {
+    const [g2, o2] = VAR[k].f(g, o), r = run(g2, o2);
+    if (b.ru <= lim && r.ru > lim) return;
+    const gain = b.ru > lim ? (b.ru - r.ru) + .25 * (r.th - b.th) : (r.th - b.th) - Math.max(0, r.ru - b.ru) * .5;
+    if (gain > .02 && (!best || gain > best.gain)) best = { k, r, gain };
+  });
+  const head = b.ru > lim ? `Your biggest risk is running out of money: ${pc(b.ru)} of futures, against your ${g.tol}% limit.` : b.th < .5 ? `Your biggest risk is that “${o.name}” doesn’t beat staying put. It does in ${pc(b.th)} of futures.` : `“${o.name}” is within your limit and more likely than not to beat staying put.`;
+  const d = best && VAR[best.k].d, body = best ? `The change that moves it most is to ${d[0].toLowerCase() + d.slice(1)}. In simulation, the risk of running out of money goes from ${pc(b.ru)} to ${pc(best.r.ru)}, and the odds of beating staying put from ${pc(b.th)} to ${pc(best.r.th)}.` : 'None of the single changes Whatif tried moves the result much. Your assumptions matter more than any one adjustment.';
+  $('#one').innerHTML = `<div class="gh">The one change</div><p class="read">${esc(head)}</p><p class="vb" style="margin:8px 0 ${best ? 16 : 0}px">${esc(body)}</p>${best ? '<button class="btn" id="oneGo">Simulate this change</button>' : ''}`;
+  if (best) $('#oneGo').onclick = () => addAlt(best.k, true);
+}
+
+function drawStress(g, o, b, lim) {
+  $('#stFor').textContent = `How “${o.name}” holds up when things go wrong, at ${HL(HZ)}.`;
+  const rs = ST.map(([l, d, f]) => { const [g2, o2] = f(g, o); return { l, d, g2, o2, r: run(g2, o2) }; });
+  const ok = rs.filter(x => x.r.ru <= lim).length, w = rs.slice(0, -1).reduce((m, x) => x.r.ru > m.r.ru ? x : m), nd = need(w.g2, w.o2);
+  const row = (l, d, r) => `<div class="eb"><div class="l"><span>${l}</span><b>${pc(r.ru)}</b></div><div class="tk"><i style="width:${Math.max(1, r.ru * 100)}%;background:${r.ru > lim ? 'var(--warn)' : 'var(--ac)'}"></i></div><div class="small" style="margin-top:4px">${d} Typical cash ${money(r.med)}.</div></div>`;
+  const head = ok === rs.length ? 'It holds up under every stress test.' : ok === 0 ? `It goes past your ${g.tol}% limit under every stress test.` : `${ok} of ${rs.length} stress tests stay within your ${g.tol}% limit.`;
+  const vul = w.r.ru - b.ru > .01 ? `Biggest vulnerability: ${w.l.toLowerCase()}. It lifts the risk of running out of money from ${pc(b.ru)} to ${pc(w.r.ru)}. ` + (nd == null ? 'Even $1M saved would not keep it within your limit.' : `Under it, you’d need about ${money(nd)} saved to stay within your limit. You have ${money(g.sav)}.`) : 'No single test raised the risk of running out of money by more than a point.';
+  $('#stress').innerHTML = `<p class="read">${head}</p>` + row('As planned', '', b) + rs.map(x => row(x.l, x.d + '.', x.r)).join('') + `<p class="vb" style="margin-top:16px">${esc(vul)}</p><p class="small" style="margin-top:12px">Stress tests change the cash assumptions above, nothing else. They are scenarios, not predictions. Bars turn orange above your limit.</p>`;
+}
+
+function pathData(g, o) {
+  const r = run(g, o), bd = band(g, o), s0 = g.sav - (o.wait ? 0 : o.up), med = [s0, ...bd.map(x => x[1])], base = med.map((_, t) => g.sav + g.sur * t);
+  let li = 0, be = -1; med.forEach((v, t) => { if (v < med[li]) li = t; if (be < 0 && t && v > base[t] + 1) be = t; });
+  return { r, med, base, li, lv: med[li], be };
+}
+function drawCmp() {
+  const g = cur.g, o = cur.o[sel], lim = g.tol / 100;
+  $('#altFor').textContent = `Applied to “${o.name}”. Each path reuses your assumptions with only the named change.`;
+  $('#whatif').innerHTML = Object.keys(VAR).filter(k => !k.startsWith('bs_')).map(k => `<button class="chip" data-w="${k}">${VAR[k].l}</button>`).join('');
+  if (!cur.alts.length) { $('#cmp').innerHTML = `<p class="need">Choose a what-if to see it next to “${esc(o.name)}”.</p>`; return; }
+  const ps = [{ name: o.name, sub: 'Path A', ...pathData(g, o) }];
+  cur.alts.forEach((a, i) => { const [g2, o2] = VAR[a.key].f(g, cur.o[a.k]); ps.push({ name: VAR[a.key].l, sub: 'Path ' + 'BCD'[i] + ' · ' + cur.o[a.k].name, i, ...pathData(g2, o2) }); });
+  const rows = [['Beats staying put', p => pc(p.r.th)], ['Runs out of money', p => pc(p.r.ru), p => p.r.ru > lim], ['Typical cash, ' + HL(HZ), p => money(p.r.med)], ['Bad outcome (1 in 10)', p => money(p.r.lo)], ['Typical low point', p => (p.li ? 'Month ' + p.li : 'Now') + ', ' + money(p.lv)], ['Pulls ahead of staying put', p => p.be > 0 ? 'Month ' + p.be : 'Not in 3 years']];
+  const n = ps.length;
+  let t = `<div style="overflow-x:auto"><div class="cmp" style="grid-template-columns:104px repeat(${n},minmax(100px,1fr));min-width:${104 + n * 100}px"><div class="h"></div>` + ps.map(p => `<div class="h">${esc(p.name)}<small>${esc(p.sub)}</small>${p.i === undefined ? '' : `<button class="del" data-rm="${p.i}">Remove</button>`}</div>`).join('');
+  rows.forEach(([l, f, w]) => { t += `<div class="k">${l}</div>` + ps.map(p => `<div class="${w && w(p) ? 'w' : ''}">${f(p)}</div>`).join(''); });
+  t += '</div></div>';
+  const all = ps.flatMap(p => p.med).concat(ps[0].base); let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 1) { hi += 500; lo -= 500; } const pd = (hi - lo) * .06; lo -= pd; hi += pd;
+  const W = 360, Ht = 200, L = 46, R = 10, T = 10, B = 26, x = k => L + (W - L - R) * k / H, y = v => T + (Ht - T - B) * (1 - (v - lo) / (hi - lo)), ln = a => a.map((v, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  let c = `<line x1="${x(HZ)}" x2="${x(HZ)}" y1="${T}" y2="${Ht - B}" style="stroke:var(--tx);opacity:.25"/>` + (lo < 0 && hi > 0 ? `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--warn);stroke-dasharray:2 3"/>` : '') + `<path d="${ln(ps[0].base)}" style="fill:none;stroke:var(--tx2);stroke-width:1.5;stroke-dasharray:5 4"/>`;
+  ps.forEach((p, i) => c += `<path d="${ln(p.med)}" style="fill:none;stroke:var(${PCOL[i]});stroke-width:${i ? 2 : 2.5};stroke-linecap:round;stroke-linejoin:round"/>`);
+  c += `<text class="ax" x="${L - 6}" y="${y(hi - pd) + 4}" text-anchor="end">${money(hi - pd)}</text><text class="ax" x="${L - 6}" y="${y(lo + pd) + 4}" text-anchor="end">${money(lo + pd)}</text>`;
+  [[0, 'Now'], [12, '1 year'], [24, '2 years'], [36, '3 years']].forEach(([k, l]) => c += `<text class="ax" x="${x(k)}" y="${Ht - 8}" text-anchor="${k === 0 ? 'start' : k === 36 ? 'end' : 'middle'}">${l}</text>`);
+  const A = ps[0], tr = ps.slice(1).map(p => { const dr = Math.round((p.r.ru - A.r.ru) * 100), dm = p.r.med - A.r.med, dt = Math.round((p.r.th - A.r.th) * 100); return `<p class="tr"><b>${esc(p.name)}:</b> ${dr === 0 ? 'about the same risk of running out of money' : Math.abs(dr) + ' points ' + (dr < 0 ? 'less' : 'more') + ' risk of running out of money'}, ${money(Math.abs(dm))} ${dm >= 0 ? 'more' : 'less'} typical cash at ${HL(HZ)}, and ${dt === 0 ? 'the same' : Math.abs(dt) + ' points ' + (dt > 0 ? 'better' : 'worse')} odds of beating staying put.</p>`; }).join('');
+  $('#cmp').innerHTML = t + `<svg class="tree" viewBox="0 0 360 200" role="img" aria-label="Typical cash for each path" style="margin-top:16px">${c}</svg><div class="leg">${ps.map((p, i) => `<span><i style="background:var(${PCOL[i]})"></i>${'ABCD'[i]}</span>`).join('')}<span><i style="background:var(--tx2)"></i>Staying put (Path A)</span></div>` + tr + '<p class="small" style="margin-top:14px">Lines show the typical path. These are scenarios based on your assumptions, not predictions.</p>';
+}
+$('#whatif').onclick = e => { const b = e.target.closest('[data-w]'); if (b) addAlt(b.dataset.w, false); };
+$('#cmp').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { cur.alts.splice(+b.dataset.rm, 1); persist(); drawCmp(); } };
+
+function drawRec() {
+  const d = cur, or = d.orig, rh = recExtra(d), er = (a, b) => `<div class="er"><span>${a}</span><b>${b}</b></div>`;
+  $('#rec').innerHTML = er('Created', fmtD(d.created)) + er('Starting savings', money(or.g.sav)) + er('Monthly surplus', money(or.g.sur)) + er('Risk you’d accept', or.g.tol + '%') +
+    or.res.map(x => er(esc(x.name), `${pc(x.th)} beat staying put · ${pc(x.ru)} risk`)).join('') +
+    `<div class="gh grp">What did you decide?</div><div class="chips" style="margin-top:6px">` + [...d.o.map(o => o.name), 'Stay put'].map(n => `<button class="chip" data-c="${esc(n)}" aria-pressed="${d.choice === n}">${esc(n)}</button>`).join('') + `</div>${rh}<p class="small" style="margin-top:10px">${d.choice ? 'Recorded ' + fmtD(d.chosenAt) + '. ' : ''}The original assumptions and results stay saved, even as you change your assumptions. Results at 3 years.</p><button class="chip" id="restore" style="margin-top:14px">Restore original assumptions</button>`;
+}
+$('#rec').onclick = e => {
+  const c = e.target.closest('[data-c]'), r = e.target.closest('#restore');
+  if (c) { cur.choice = cur.choice === c.dataset.c ? null : c.dataset.c; cur.chosenAt = Date.now(); cur.snap = cur.choice ? snapOf() : null; persist(); drawRec(); drawRadar(); }
+  if (r) { if (r.dataset.arm) { cur.g = clone(cur.orig.g); cur.o = clone(cur.orig.o); cur.set = {}; persist(); openDecision(cur); } else { r.dataset.arm = 1; r.textContent = 'Tap again to restore'; } }
+};
+
+/* intelligence, blind spots, radar, vault, patterns, opportunity scanner */
+const PLAN = 'pro', ENT = { free: { blind: 1, radar: 0, scan: 0 }, pro: { blind: 9, radar: 1, scan: 1 } }, can = f => ENT[PLAN][f];
+const lockNote = n => `<p class="need">${n} is part of Whatif Pro.</p>`;
+Object.assign(VAR, {
+  bs_pay: { l: 'Payoff 30% lower', f: (g, o) => [g, { ...o, mo: o.mo * .7 }] },
+  bs_ramp: { l: 'Ramp 50% longer', f: (g, o) => [g, { ...o, ramp: Math.min(72, Math.round(o.ramp * 1.5)) }] },
+  bs_fail: { l: 'Failure +15 points', f: (g, o) => [g, { ...o, fail: Math.min(95, o.fail + 15) }] },
+  bs_up: { l: 'Cost overrun 50%', f: (g, o) => [g, { ...o, up: o.up * 1.5 }] }
+});
+function worstStress(g, o) { return ST.slice(0, -1).map(([l, d, f]) => { const [g2, o2] = f(g, o); return { l, r: run(g2, o2) }; }).reduce((m, y) => y.r.ru > m.r.ru ? y : m); }
+function solveMo(g, o) {
+  const t = m => run(g, { ...o, mo: m }).th;
+  if (t(o.mo) >= .5) { let lo = -1e4, hi = o.mo; if (t(lo) >= .5) return null; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; t(m) >= .5 ? hi = m : lo = m; } return { floor: true, v: Math.ceil(hi / 50) * 50 }; }
+  let lo = o.mo, hi = 3e4; if (t(hi) < .5) return null; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; t(m) >= .5 ? hi = m : lo = m; } return { floor: false, v: Math.ceil(hi / 50) * 50 };
+}
+function blindSpots(g, o, b) {
+  const items = [], add = (key, title, what, shift, validate) => { const [g2, o2] = VAR[key].f(g, o), r = run(g2, o2), sc = (r.ru - b.ru) + .5 * (b.th - r.th); items.push({ key, title, what, shift, validate, r, sc, imp: sc > .15 ? 'High' : sc > .05 ? 'Moderate' : 'Low' }); };
+  add('bs_pay', 'The payoff may land lower', `You’re assuming ${money(o.mo)} a month once it matures, with ${lvl(o.unc).toLowerCase()} uncertainty.`, 'a 30% lower payoff', `Find three real comparables and what they earned about ${o.ramp} months in.`);
+  add('bs_ramp', 'Maturing may take longer', `Your plan reaches full payoff in ${o.ramp} months.`, 'a 50% longer ramp', 'Ask someone who has done this which month their income first covered their costs.');
+  add('bs_fail', 'Failure may be likelier', `You put the chance it doesn’t work at ${o.fail}%.`, '15 points likelier to fail', `Look up how many comparable attempts are still running after two years, then compare with ${o.fail}%.`);
+  if (o.up > 0) add('bs_up', 'Upfront cost may run over', `You expect to spend ${money(o.up)} before it earns anything.`, 'a 50% cost overrun', `Get two real quotes for the largest costs behind that ${money(o.up)}.`);
+  if (g.sur + o.e0 < 0) add('cost', 'The early runway is thin', `Early on you’d net ${money(g.sur + o.e0)} a month, so ${money(g.sav)} in savings lasts about ${Math.max(0, Math.floor(g.sav / -(g.sur + o.e0)))} months at that pace.`, '$500 a month more in costs', 'Write down your real monthly costs for the next three months.');
+  return items.sort((a, b) => b.sc - a.sc);
+}
+function drawBlind(g, o, b) {
+  $('#bsFor').textContent = `What “${o.name}” may be quietly depending on, tested against your numbers.`;
+  const all = blindSpots(g, o, b), shown = all.slice(0, can('blind')), n = (cur.set ? Object.keys(cur.set).length : 0);
+  $('#blind').innerHTML = shown.map(x => `<div><div class="row"><b>${esc(x.title)}</b><span class="tag ${x.imp === 'High' ? 'warn' : ''}">${x.imp} impact</span></div><p class="vb" style="margin:6px 0">${esc(x.what)}</p><p class="small">If it’s ${x.shift}: risk of running out of money goes from ${pc(b.ru)} to ${pc(x.r.ru)}, and the odds of beating staying put from ${pc(b.th)} to ${pc(x.r.th)}.</p><p class="small" style="margin-top:6px">To validate: ${esc(x.validate)}</p><button class="chip" data-w="${x.key}" style="margin-top:10px">Explore this</button></div>`).join('<hr class="hr">') +
+    (all.length > shown.length ? '<hr class="hr">' + lockNote('The full blind-spot analysis') : '') + (n === 0 ? '<p class="small" style="margin-top:14px">You haven’t set any numbers yourself yet, so these tests build on Whatif’s estimates.</p>' : '');
+}
+$('#blind').onclick = e => { const b = e.target.closest('[data-w]'); if (b) addAlt(b.dataset.w, true); };
+
+function drawIntel() {
+  const g = cur.g, lim = g.tol / 100, res = cur.o.map(o => fixSt(run(g, o)));
+  let bt = 0, bs = 0; res.forEach((x, k) => { if (x.th > res[bt].th) bt = k; if (x.ru < res[bs].ru) bs = k; });
+  const o = cur.o[bt], x = res[bt], nm = o.name, sc = cur.o.map((_, k) => k).filter(k => k !== bt).sort((a, b) => res[b].th - res[a].th)[0];
+  const ss = sens(g, o)[0], mag = Math.round(Math.max(Math.abs(ss.up), Math.abs(ss.dn)) * 100), w = worstStress(g, o), be = solveMo(g, o), bsn = blindSpots(g, o, x)[0];
+  const un = [...GC.filter(c => !(cur.set && cur.set[c[0]])).map(c => c[1].split(' (')[0]), ...OC.filter(c => c[0] !== 'wait' && !(cur.set && cur.set[bt + '.' + c[0]])).map(c => c[1])];
+  const pt = v => Math.round(v * 100);
+  const rows = [
+    ['Strongest option', `${nm} has the best odds: ${pc(x.th)} of beating staying put at ${HL(HZ)}, with typical cash of ${money(x.med)}. ` + (bt === bs ? 'It is also the safest option.' : `${cur.o[bs].name} is safer, at ${pc(res[bs].ru)} risk versus ${pc(x.ru)}.`)],
+    ['Biggest risk', x.ru > lim ? `${pc(x.ru)} of futures run out of money, above your ${g.tol}% limit.` : `It’s within your limit today, but “${w.l.toLowerCase()}” lifts the risk of running out of money to ${pc(w.r.ru)}.`],
+    ['Main trade-off', bt !== bs ? `Versus ${cur.o[bs].name}: ${pt(x.th - res[bs].th)} points better odds for ${pt(x.ru - res[bs].ru)} points more risk.` : o.e0 < 0 ? `You accept ${money(o.e0)} a month at the start for ${money(o.mo)} a month after ${o.ramp} months.` : `The upside is ${money(o.mo)} a month once it matures, after ${o.ramp} months.`],
+    ['You may be underestimating', `${ss.l}. A 25% change moves the odds by up to ${mag} points, more than any other input.`],
+    ['Missing information', un.length ? `${un.length} assumptions are still Whatif’s estimates, including ${un.slice(0, 3).join(', ').toLowerCase()}.` : 'You’ve set every assumption yourself. Check them against real examples.'],
+    ['What would change this', (be ? (be.floor ? `The call holds only while the matured payoff stays above about ${money(be.v)} a month. You assumed ${money(o.mo)}.` : `It needs a matured payoff of about ${money(be.v)} a month to reach even odds. You assumed ${money(o.mo)}.`) : 'No payoff level reaches even odds with your other assumptions.') + (sc != null && x.th - res[sc].th < .05 ? ` ${cur.o[sc].name} is within 5 points, so the ranking could flip.` : '')],
+    ['Next step', un.length > 4 ? `Replace the estimates with real figures, starting with ${ss.l.toLowerCase()}.` : bsn ? `Validate this: ${bsn.validate}` : 'Record your decision in the Track tab.']
+  ];
+  $('#intel').innerHTML = '<div class="gh" style="margin-top:0">Decision intelligence</div>' + rows.map(([l, t]) => `<div style="margin-top:14px"><div class="small" style="font-weight:600">${l}</div><p class="vb" style="font-size:16px;color:var(--tx)">${esc(t)}</p></div>`).join('') + (un.length ? '<button class="chip" id="coGo" style="margin-top:14px">Walk me through the numbers</button>' : '') + '<p class="small" style="margin-top:14px">Every figure comes from the simulation of your assumptions. Scenarios, not predictions.</p>';
+}
+
+function snapOf() {
+  const o = cur.o.find(o => o.name === cur.choice); if (!o) return null;
+  const x = run(cur.g, o), w = worstStress(cur.g, o);
+  return { t: Date.now(), name: o.name, hz: HZ, th: x.th, ru: x.ru, st: { l: w.l, ru: w.r.ru }, bs: blindSpots(cur.g, o, x).slice(0, 3).map(y => `${y.title} (${y.imp})`) };
+}
+function recExtra(d) {
+  const n = d.snap;
+  return `<div class="gh grp">Why this choice</div><textarea class="fld" id="why" rows="3" style="resize:none" placeholder="Your reasons, in your words" aria-label="Reasons for your choice">${esc(d.reason || '')}</textarea>` +
+    (n ? `<p class="small" style="margin-top:10px">When you chose (${fmtD(n.t)}): ${esc(n.name)} had ${pc(n.th)} odds and ${pc(n.ru)} risk at ${HL(n.hz)}. Worst stress test: ${esc(n.st.l.toLowerCase())} at ${pc(n.st.ru)}. Blind spots: ${esc(n.bs.join('; ') || 'none')}.</p>` : '');
+}
+$('#rec').oninput = e => { if (e.target.id === 'why') { cur.reason = e.target.value.slice(0, 600); persist(); } };
+
+let RC = null;
+function drawRadar() {
+  if (!can('radar')) { $('#radar').innerHTML = lockNote('Decision radar'); return; }
+  const d = cur, ci = d.o.findIndex(o => o.name === d.choice), i = ci >= 0 ? ci : sel, g = d.g, oo = d.o[i], og = d.orig.g, orr = d.orig.o[i] || oo, lim = g.tol / 100;
+  RC = { i, og, orr, oo };
+  const ch = [...GC.map(([k, l, , , , f]) => [l.split(' (')[0], og[k], g[k], f]), ...OC.map(([k, l, , , , f]) => [l, orr[k] || 0, oo[k] || 0, f])].filter(c => c[1] !== c[2]);
+  const a = run(og, orr), c = run(g, oo), flip = a.ru <= lim && c.ru > lim, mat = Math.abs(c.th - a.th) >= .1 || Math.abs(c.ru - a.ru) >= .1 || flip;
+  const nums = `odds ${pc(a.th)} to ${pc(c.th)}, risk of running out of money ${pc(a.ru)} to ${pc(c.ru)}${flip ? ', now above your limit' : ''}`;
+  const status = !ch.length ? 'Your assumptions still match the original plan. Update them in Overview as things change and Whatif will say when it matters.' : mat ? `Worth reassessing “${oo.name}”. ${ch.length} assumption${ch.length > 1 ? 's' : ''} moved: ${nums}.` : `${ch.length} assumption${ch.length > 1 ? 's' : ''} changed, but not enough to matter: ${nums}.`;
+  const due = d.review && Date.parse(d.review) < Date.now();
+  const m = Math.round((Date.now() - d.created) / 2.63e9), mm = Math.min(36, m), bd = m >= 1 ? band(og, orr)[mm - 1] : null;
+  const ck = (d.checks || []).slice(-4).reverse().map(k => `<div class="er"><span>${fmtD(k.t)}${k.n ? ' · ' + esc(k.n) : ''}</span><b>${pc(k.th)} / ${pc(k.ru)}</b></div>`).join('');
+  const ac = (d.actual || []).slice(-3).reverse().map(k => `<div class="er"><span>Month ${k.m}: actual ${money(k.v)}</span><b>${k.v < k.lo ? 'Below range' : k.v > k.hi ? 'Above range' : 'Within range'}</b></div>`).join('');
+  $('#radar').innerHTML = `<p class="read" style="font-size:18px">${esc(status)}</p>` + (ch.length ? `<p class="small" style="margin-top:8px">${ch.slice(0, 4).map(k => esc(k[0]) + ': ' + k[3](k[1]) + ' to ' + k[3](k[2])).join(' · ')}</p>` : '') +
+    `<div class="gh grp">Check back on</div><input class="fld" type="date" id="rv" value="${esc(d.review || '')}" aria-label="Review date">${due ? '<p class="err" style="margin-top:8px">A check-in is due.</p>' : ''}` +
+    `<div class="gh grp">Save a check-in</div><input class="fld" id="ckn" maxlength="120" placeholder="What changed? (optional)"><button class="chip" id="ckgo" style="margin-top:10px">Save check-in</button><p class="small" style="margin-top:6px">Saves today’s odds and risk. Your original analysis is never overwritten.</p>${ck ? '<div style="margin-top:8px">' + ck + '</div><p class="small">Odds / risk at each check-in</p>' : ''}` +
+    `<div class="gh grp">What actually happened</div>` + (bd ? `<p class="small">Your original plan expected cash of ${money(bd[0])} to ${money(bd[2])} by month ${mm} (typical ${money(bd[1])}).</p><input class="fld" id="act" type="number" inputmode="numeric" placeholder="Your cash today" style="margin-top:8px"><button class="chip" id="actgo" style="margin-top:10px">Log actual</button>` : '<p class="small">Check back after a month to compare real results with the original range.</p>') + (ac ? '<div style="margin-top:8px">' + ac + '</div>' : '');
+}
+$('#radar').onchange = e => { if (e.target.id === 'rv') { cur.review = e.target.value; persist(); drawRadar(); } };
+$('#radar').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !RC) return;
+  if (b.id === 'ckgo') { const c = run(cur.g, RC.oo); (cur.checks = cur.checks || []).push({ t: Date.now(), th: c.th, ru: c.ru, n: $('#ckn').value.trim().slice(0, 120) }); persist(); drawRadar(); }
+  if (b.id === 'actgo') {
+    const raw = $('#act').value, v = +raw; if (raw === '' || !isFinite(v)) return;
+    const m = Math.min(36, Math.max(1, Math.round((Date.now() - cur.created) / 2.63e9))), bd = band(RC.og, RC.orr)[m - 1];
+    (cur.actual = cur.actual || []).push({ t: Date.now(), v, m, lo: bd[0], med: bd[1], hi: bd[2] }); persist(); drawRadar();
+  }
+};
+
+function patterns() {
+  const L = db.filter(d => d.choice && d.o.some(o => o.name === d.choice)), A = db.flatMap(d => d.actual || []);
+  const h = '<div class="sec"><h2>How you decide</h2><p class="small">Observations from your recorded decisions, not a personality assessment.</p></div><div class="card">';
+  if (L.length < 3) return h + `<p class="need">Whatif needs at least 3 decisions with a recorded choice before it shows patterns. You have ${L.length}.</p></div>`;
+  const rs = L.map(d => { const r = d.o.map(o => run(d.g, o, 36)), c = d.o.findIndex(o => o.name === d.choice), sf = r.reduce((m, x, i) => x.ru < r[m].ru ? i : m, 0), bo = r.reduce((m, x, i) => x.th > r[m].th ? i : m, 0); return { risky: r[c].ru > r[sf].ru + .02, best: c === bo, over: r[c].ru > d.g.tol / 100 }; });
+  const n = L.length, k = f => rs.filter(f).length;
+  const lines = [`You chose a path with more risk than the safest option in ${k(x => x.risky)} of ${n} decisions.`, `Your chosen path was the best-odds option in ${k(x => x.best)} of ${n}.`, `${k(x => x.over)} of ${n} chosen paths were above the risk limit you set.`];
+  if (A.length >= 2) lines.push(`Of ${A.length} logged outcomes, ${A.filter(a => a.v < a.lo).length} fell below the original expected range and ${A.filter(a => a.v > a.hi).length} above it.`);
+  return h + lines.map(l => `<p class="vb" style="margin:0 0 10px">${esc(l)}</p>`).join('') + `<p class="small">Based on ${n} decisions, so treat these as observations, not conclusions.</p></div>`;
+}
+
+/* opportunity scanner */
+const SC = { goal: '', skills: '', limits: '', cap: 10000, hrs: 10, risk: 'moderate' }; let SCR = null;
+function drawScan() {
+  const t = (id, l, k, ph) => `<div class="gh grp">${l}</div><textarea class="fld" id="${id}" rows="2" style="resize:none" placeholder="${ph}" aria-label="${l}">${esc(SC[k])}</textarea>`;
+  $('#scan').innerHTML = `<h1>Opportunities</h1><p class="lede">Describe your situation. Whatif suggests a few options worth testing, and you can simulate any of them.</p><div class="card">
+  <div class="gh" style="margin-top:0">What do you want?</div><textarea class="fld" id="sg" rows="2" style="resize:none" placeholder="e.g. earn $2k a month on the side within a year" aria-label="Goal">${esc(SC.goal)}</textarea>` +
+    t('sk', 'Skills and interests', 'skills', 'e.g. bookkeeping, woodworking, writing') + t('sl', 'Constraints', 'limits', 'e.g. no travel, evenings only') +
+    `<div class="row" style="margin-top:16px;flex-wrap:nowrap;gap:12px"><div style="flex:1"><div class="small">Available capital ($)</div><input class="fld" id="sc" type="number" inputmode="numeric" value="${SC.cap}"></div><div style="flex:1"><div class="small">Hours per week</div><input class="fld" id="sh" type="number" inputmode="numeric" value="${SC.hrs}"></div></div>
+  <div class="gh grp">Risk tolerance</div><div class="chips" style="margin-top:6px">${['low', 'moderate', 'high'].map(r => `<button class="chip" data-r="${r}" aria-pressed="${SC.risk === r}">${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>
+  <button class="btn" id="scGo" style="margin-top:20px" ${SC.goal.trim().length < 8 ? 'disabled' : ''}>Find opportunities</button><p class="err" id="scErr" hidden></p></div><div id="scOut"></div>`;
+  drawScanOut();
+}
+function drawScanOut() {
+  const L = (l, t) => `<p class="small" style="margin-top:10px"><b style="color:var(--tx)">${l}</b><br>${esc(t)}</p>`;
+  $('#scOut').innerHTML = !SCR ? '' : SCR.map((x, i) => `<div class="card"><h2>${esc(x.name)}</h2><p class="vb" style="margin-top:6px">${esc(x.fit)}</p>${L('Requires', x.needs)}${L('Potential upside', x.upside)}${L('Major risks', x.risks)}${L('Validate first', x.validate)}${L('How to start', x.start)}${L('Not a fit if', x.unsuitable)}<button class="btn" data-sim="${i}" style="margin-top:18px">Simulate this</button></div>`).join('') + '<p class="small">Suggestions and the figures behind the simulation are Claude’s estimates from what you entered. Check them before relying on them.</p>';
+}
+$('#scanGo').onclick = () => { from = 'home'; show('scan'); drawScan(); };
+$('#scan').oninput = e => {
+  const m = { sg: 'goal', sk: 'skills', sl: 'limits' }[e.target.id];
+  if (m) { SC[m] = e.target.value.slice(0, 300); $('#scGo').disabled = SC.goal.trim().length < 8; }
+  if (e.target.id === 'sc') SC.cap = cl(e.target.value, 0, 3e5, 0);
+  if (e.target.id === 'sh') SC.hrs = cl(e.target.value, 0, 100, 10);
+};
+$('#scan').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.r) { SC.risk = b.dataset.r; document.querySelectorAll('#scan [data-r]').forEach(x => x.setAttribute('aria-pressed', x.dataset.r === SC.risk)); }
+  if (b.dataset.sim != null) {
+    const x = SCR[+b.dataset.sim], o = normOpt(x), sm = VAR.small.f(null, o)[1];
+    create({ title: ('Try ' + o.name).slice(0, 60), keepG: true, g: { sav: SC.cap, sur: prof.sur, tol: { low: 8, moderate: 15, high: 25 }[SC.risk] }, o: [o, { ...sm, name: 'Start smaller', desc: 'Half the scale, to test it first.' }] });
+  }
+  if (b.id === 'scGo') {
+    const err = $('#scErr'); err.hidden = true; b.disabled = true; b.textContent = 'Searching…';
+    try {
+      const sm = typeof claude !== 'undefined' ? await claude.use('sample') : null;
+      if (!sm) throw new Error('The Opportunity Scanner needs Claude, which isn’t available in this view.');
+      const v = await sm.json(`A person wants opportunities worth considering.
+Goal: "${SC.goal}". Skills and interests: "${SC.skills || 'not given'}". Constraints: "${SC.limits || 'none given'}". Available capital: $${SC.cap}. Hours per week: ${SC.hrs}. Risk tolerance: ${SC.risk}.
+Return only JSON: {"items": [up to 3 objects, each {"name": string (max 24 chars), "fit": string (why it fits THIS person, max 140), "needs": string (what it requires, max 120), "upside": string (max 120), "risks": string (max 140), "validate": string (the first thing to test before spending money, max 140), "start": string (how to start this month, max 140), "unsuitable": string (what would make it a bad fit, max 120), "up": one-time cost in USD, "e0": monthly cash effect in USD at the start versus now (negative is worse), "mo": monthly cash effect in USD once mature, "ramp": months to mature (1 to 36), "fail": percent chance it doesn't work (0 to 90), "fm": monthly cash effect in USD if it fails, "unc": uncertainty of the payoff (0 to 100)}]}
+Be specific to this person's goal, skills and constraints. Never exceed their capital or hours. If fewer than 3 fit well, return fewer. No generic business-idea lists. Use realistic, conservative figures.`, { cache: false });
+      const items = (Array.isArray(v.items) ? v.items : []).slice(0, 3).map(x => ({ ...normOpt(x), fit: String(x.fit || ''), needs: String(x.needs || ''), upside: String(x.upside || ''), risks: String(x.risks || ''), validate: String(x.validate || ''), start: String(x.start || ''), unsuitable: String(x.unsuitable || '') }));
+      if (!items.length) throw new Error('Nothing fit well enough. Try adding detail about your goal or constraints.');
+      SCR = items; drawScanOut();
+    } catch (x) { err.textContent = x && x.code === 'not_granted' ? 'Whatif needs permission to ask Claude.' : (x && x.message) || 'Something went wrong. Try again.'; err.hidden = false; }
+    b.textContent = 'Find opportunities'; b.disabled = SC.goal.trim().length < 8;
+  }
+};
+const normOpt = x => ({ name: String(x.name || 'Option').slice(0, 24), desc: String(x.fit || x.desc || '').slice(0, 80), up: cl(x.up, 0, 1e5, 0), e0: cl(x.e0, -1e4, 1e4, 0), mo: cl(x.mo, -1e4, 15e3, 0), ramp: Math.round(cl(x.ramp, 1, 36, 12)), fail: Math.round(cl(x.fail, 0, 90, 25)), fm: cl(x.fm, -1e4, 5e3, 0), unc: Math.round(cl(x.unc, 0, 100, 50) / 5) * 5, wait: 0 });
+
+/* decision screen sections */
+const GRP = { ov: ['#ttl', '#read', '#intel', '#one', '#cards', '#whyc', '#octl', '#shareRow'], ex: ['#tree', '#chart', '#whatif'], rk: ['#blind', '#sens', '#stress'], tr: ['#radar', '#rec'] };
+Object.entries(GRP).forEach(([g, ids]) => ids.forEach(id => { const el = $(id).closest('#edit > *'); el.dataset.g = g; const pv = el.previousElementSibling; if (pv && pv.classList.contains('sec')) pv.dataset.g = g; }));
+function setV(v) { $('#edit').dataset.v = v; document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); window.scrollTo({ top: 0 }); }
+$('#seg').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setV(b.dataset.v); };
+
+/* guided setup and number coach */
+const SU_KEY = 'mirror.setup'; let su = 0, suD = {};
+const maybeSetup = () => { if (!load(SU_KEY, false)) showSetup(0); };
+const nv = id => { const v = $(id).value; return v === '' || !isFinite(+v) ? null : +v; };
+function showSetup(i) {
+  su = i; if (i === 0) suD = { name: prof.name, sav: prof.set ? prof.sav : '', inc: prof.inc ?? '', exp: prof.exp ?? '', tol: prof.set ? prof.tol : 15, ask: '' };
+  $('#setup').hidden = false;
+  const b = $('#suBody'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  const num = (id, l, v, ph) => `<div class="gh grp">${l}</div><input class="fld" id="${id}" type="number" inputmode="numeric" min="0" value="${v}" placeholder="${ph}" aria-label="${l}">`;
+  const S = [
+    ['Let’s set up Whatif', 'A few real numbers make every analysis about you instead of a typical person. It takes about a minute, and everything stays on this device.', `<div class="gh">What should Whatif call you?</div><input class="fld" id="su-name" maxlength="30" value="${esc(suD.name)}" placeholder="Your name (optional)" aria-label="Your name">`],
+    ['How much could you spend if things go wrong?', 'Count cash and savings you could reach within a few weeks. Leave out retirement accounts and anything you couldn’t sell quickly. Whatif treats this as your safety cushion.', num('su-sav', 'Savings ($)', suD.sav, 'e.g. 15000')],
+    ['What do you earn and spend each month?', 'Use take-home pay and your regular spending. The difference is your monthly surplus, which keeps building your cushion.', num('su-inc', 'Monthly take-home ($)', suD.inc, 'e.g. 4500') + num('su-exp', 'Monthly spending ($)', suD.exp, 'e.g. 3400') + '<p class="small" id="su-sur" style="margin-top:12px"></p>'],
+    ['How much risk can you live with?', 'This is the chance of running out of money that you’d accept. Whatif flags any path above it.', [[8, 'Cautious', 'Running short of cash would be a real problem for me.'], [15, 'Balanced', 'I can handle some risk if the upside is worth it.'], [25, 'Bold', 'I can ride out a rough stretch.']].map(([t, l, d]) => `<button class="sc" data-t="${t}" aria-pressed="${suD.tol === t}" style="margin-bottom:10px"><div class="top"><h3>${l}</h3><span class="tag">${t}%</span></div><p class="small" style="margin:4px 0 0">${d}</p></button>`).join('')],
+    ['What are you deciding?', 'Describe it the way you’d tell a friend, or start from an example. Whatif will then walk you through the numbers that matter.', `<textarea class="fld" id="su-ask" rows="3" style="resize:none" placeholder="e.g. Should I leave my job and start a business?" aria-label="Your decision">${esc(suD.ask)}</textarea><div class="chips"><button class="chip" data-p="biz">Start a business</button><button class="chip" data-p="move">Take a job in a new city</button></div><p class="err" id="su-err" hidden></p>`]
+  ];
+  b.innerHTML = `<h2>${S[i][0]}</h2><p class="d">${S[i][1]}</p>${S[i][2]}`;
+  $('#suDots').innerHTML = S.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+  $('#suBack').hidden = i === 0; $('#suNext').textContent = i < 4 ? 'Continue' : 'Structure it'; $('#suSkip').textContent = i === 4 ? 'Skip for now' : 'Skip'; suCheck();
+}
+function suCheck() {
+  let ok = true;
+  if (su === 0) suD.name = $('#su-name').value.trim();
+  if (su === 1) { suD.sav = $('#su-sav').value; ok = nv('#su-sav') != null && +suD.sav >= 0; }
+  if (su === 2) { suD.inc = $('#su-inc').value; suD.exp = $('#su-exp').value; ok = nv('#su-inc') != null && nv('#su-exp') != null; $('#su-sur').textContent = ok ? `Your monthly surplus: ${money(+suD.inc - +suD.exp)}.` + (+suD.inc < +suD.exp ? ' You spend more than you earn, so Whatif treats it as a drain on your cushion.' : '') : ''; }
+  if (su === 4) { suD.ask = $('#su-ask').value; ok = suD.ask.trim().length >= 8; }
+  $('#suNext').disabled = !ok;
+}
+function endSetup(started) { store(SU_KEY, true); $('#setup').hidden = true; if (started && !$('#edit').hidden) startCoach(); else tab('home'); }
+$('#setup').oninput = suCheck;
+$('#setup').onclick = e => {
+  const t = e.target.closest('[data-t]'), p = e.target.closest('[data-p]');
+  if (t) { suD.tol = +t.dataset.t; document.querySelectorAll('#suBody [data-t]').forEach(x => x.setAttribute('aria-pressed', x === t)); }
+  if (p) { create(structuredClone(PRESETS[p.dataset.p])); endSetup(true); }
+};
+$('#suBack').onclick = () => showSetup(su - 1);
+$('#suSkip').onclick = () => su < 4 ? showSetup(su + 1) : endSetup(false);
+$('#suNext').onclick = async () => {
+  if (su < 4) {
+    if (su === 0) prof.name = suD.name;
+    if (su === 1) prof.sav = cl(suD.sav, 0, 3e5, 0);
+    if (su === 2) { prof.inc = +suD.inc; prof.exp = +suD.exp; prof.sur = cl(+suD.inc - +suD.exp, -3000, 1e4, 0); }
+    if (su === 3) { prof.tol = suD.tol; prof.set = true; }
+    store('mirror.profile', prof); return showSetup(su + 1);
+  }
+  const b = $('#suNext'), err = $('#su-err'); err.hidden = true; b.disabled = true; b.textContent = 'Structuring…';
+  $('#ask').value = suD.ask; await $('#go').onclick();
+  if (!$('#err').hidden) { err.textContent = $('#err').textContent; err.hidden = false; b.textContent = 'Structure it'; b.disabled = false; return; }
+  endSetup(true);
+};
+$('#suGo').onclick = () => showSetup(0);
+
+let CO = null;
+function startCoach() {
+  if (!cur) return; const st = [];
+  if (!prof.set) GC.forEach(def => st.push({ s: 'g', def }));
+  cur.o.forEach((o, i) => OC.filter(c => ['up', 'e0', 'mo', 'ramp', 'fail'].includes(c[0])).forEach(def => st.push({ s: 'o', i, def })));
+  CO = { st, n: 0 }; $('#coach').hidden = false; drawCoach();
+}
+function drawCoach() {
+  const x = CO.st[CO.n], [k, l, mn, mx, sp, f] = x.def, obj = x.s === 'g' ? cur.g : cur.o[x.i]; CO.key = x.s === 'g' ? k : x.i + '.' + k;
+  const b = $('#coBody'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  b.innerHTML = `<div class="small">${x.s === 'g' ? 'About you' : 'Option ' + (x.i + 1) + ' of ' + cur.o.length + ' · ' + esc(cur.o[x.i].name)}</div><h2 style="margin-top:6px">${l}</h2><p class="d">${HINTS[k] || ''}</p><div class="big" id="co-v">${f(obj[k])}</div><input type="range" id="co-i" min="${mn}" max="${mx}" step="${sp}" value="${obj[k]}" aria-label="${l}" style="--p:${(obj[k] - mn) / (mx - mn) * 100}%"><p class="small" id="co-r" style="margin-top:14px"></p>`;
+  $('#coP').style.width = CO.n / CO.st.length * 100 + '%'; $('#coBack').hidden = CO.n === 0; $('#coNext').textContent = CO.n < CO.st.length - 1 ? 'Confirm' : 'Finish';
+  const el = $('#co-i'), rd = () => { const r = run(cur.g, x.s === 'g' ? cur.o[0] : cur.o[x.i], 36); $('#co-r').textContent = `With this value: ${pc(r.th)} chance of beating staying put and ${pc(r.ru)} risk of running out of money at 3 years.`; };
+  el.oninput = () => { obj[k] = +el.value; $('#co-v').textContent = f(obj[k]); el.style.setProperty('--p', (obj[k] - mn) / (mx - mn) * 100 + '%'); rd(); }; rd();
+}
+function endCoach() { $('#coach').hidden = true; cur.fresh = false; persist(); openDecision(cur); }
+$('#coNext').onclick = () => { (cur.set = cur.set || {})[CO.key] = true; persist(); CO.n < CO.st.length - 1 ? (CO.n++, drawCoach()) : endCoach(); };
+$('#coBack').onclick = () => { CO.n--; drawCoach(); };
+$('#coSkip').onclick = endCoach;
+$('#freshGo').onclick = startCoach;
+$('#intel').onclick = e => { if (e.target.closest('#coGo')) startCoach(); };
+
+/* storage */
+const persist = () => { cur.updated = Date.now(); store(KEY, db); };
+
+/* home */
+function drawHome() {
+  $('#savedH').hidden = !db.length;
+  $('#saved').innerHTML = [...db].sort((a, b) => b.updated - a.updated).map(d => {
+    const rs = d.o.map(o => fixSt(run(d.g, o, 36))), bi = rs.reduce((m, x, i) => x.th > rs[m].th ? i : m, 0);
+    return `<div class="li"><button style="display:block;width:100%" data-open="${d.id}"><h3>${esc(d.title)}</h3><div class="meta"><span>Best odds: ${esc(d.o[bi].name)}, about ${pc(rs[bi].th)}</span><span>${d.choice ? 'Chose ' + esc(d.choice) : d.o.length + ' paths'} · ${fmtD(d.created || d.updated)}</span></div></button><button class="del" data-del="${d.id}" style="margin-top:8px">Delete</button></div>`;
+  }).join('');
+}
+$('#saved').onclick = e => {
+  const o = e.target.closest('[data-open]'), x = e.target.closest('[data-del]');
+  if (o) openDecision(db.find(d => d.id === o.dataset.open));
+  if (x) { if (x.dataset.arm) { db = db.filter(d => d.id !== x.dataset.del); store(KEY, db); drawHome(); } else { x.dataset.arm = 1; x.textContent = 'Tap again to delete'; setTimeout(() => { if (x.isConnected) { delete x.dataset.arm; x.textContent = 'Delete'; } }, 3500); } }
+};
+$('#ask').oninput = () => { const a = $('#ask'); $('#go').disabled = a.value.trim().length < 8; a.style.height = 'auto'; a.style.height = Math.min(a.scrollHeight, 220) + 'px'; };
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => create(structuredClone(PRESETS[b.dataset.p])));
+const cl = (x, a, b, d) => Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)) : d;
+
+$('#go').onclick = async () => {
+  const text = $('#ask').value.trim(); const btn = $('#go'); $('#err').hidden = true;
+  btn.disabled = true; btn.textContent = 'Structuring…'; $('#ask').readOnly = true;
+  const steps = ['Finding your real options…', 'Estimating costs and timing…', 'Checking the numbers…'], note = $('#askNote'), was = note.textContent; let si = 0; note.textContent = steps[0];
+  const tick = setInterval(() => { si = Math.min(si + 1, steps.length - 1); note.textContent = steps[si]; }, 2800);
+  try {
+    const s = typeof claude !== 'undefined' ? await claude.use('sample') : null;
+    if (!s) throw new Error('Structuring needs Claude, which isn’t available here. Start from one of the examples instead.');
+    const v = await s.json(`A person is weighing this decision: "${text}"
+
+Return only JSON: {"title": string (max 60 characters), "options": [2 to 4 real alternatives to the status quo, each {"name": string (max 24 characters), "desc": string (max 70 characters), "up": one-time cost in USD (0 or more), "e0": monthly cash effect in USD at the start versus staying as-is (negative is worse), "mo": monthly cash effect in USD once it matures, "ramp": months to mature (1 to 36), "fail": percent chance it doesn't work out (0 to 90), "fm": monthly cash effect in USD if it doesn't work out, "unc": uncertainty of the payoff (0 to 100)}]}
+Do not include the status quo as an option. Use typical figures for an average person; the user will adjust them.`, { cache: false });
+    const o = (Array.isArray(v.options) ? v.options : []).slice(0, 4).map(x => ({ name: String(x.name || 'Option').slice(0, 24), desc: String(x.desc || '').slice(0, 80), up: cl(x.up, 0, 1e5, 0), e0: cl(x.e0, -1e4, 1e4, 0), mo: cl(x.mo, -1e4, 15e3, 0), ramp: Math.round(cl(x.ramp, 1, 36, 12)), fail: Math.round(cl(x.fail, 0, 90, 25)), fm: cl(x.fm, -1e4, 5e3, 0), unc: Math.round(cl(x.unc, 0, 100, 50) / 5) * 5 }));
+    if (o.length < 2) throw new Error('Whatif couldn’t find two clear alternatives. Try describing the choice with more detail.');
+    create({ title: String(v.title || text).slice(0, 60), g: { sav: 20000, sur: 1000, tol: 15 }, o });
+    $('#ask').value = '';
+  } catch (e) {
+    $('#err').textContent = e && e.code === 'rate_limited' ? 'Whatif is busy right now. Wait a few seconds and try again, or start from an example below.' : e && e.code === 'not_granted' ? 'Whatif needs permission to ask Claude. You can still start from an example.' : (e && e.message) || 'Something went wrong. Try again.';
+    $('#err').hidden = false;
+  }
+  clearInterval(tick); note.textContent = was; $('#ask').readOnly = false; if (!$('#ask').value) $('#ask').style.height = '';
+  btn.textContent = 'Structure it'; btn.disabled = $('#ask').value.trim().length < 8;
+};
+function create(d) { d.fresh = !prof.set; if (prof.set && !d.keepG) d.g = { sav: prof.sav, sur: prof.sur, tol: prof.tol }; d.id = 'd' + Date.now(); d.updated = Date.now(); db.push(d); store(KEY, db); openDecision(d); }
+
+/* editor */
+let pend = false;
+const queue = () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; calc(); }); } };
+function slider(host, defs, obj, onSet) {
+  $(host).innerHTML = defs.map(([k, l, mn, mx, st]) => `<div class="ctl"><div class="r"><span>${l} <em class="src" id="${host.slice(1)}-s-${k}"></em></span><b id="${host.slice(1)}-v-${k}"></b></div><div class="hint">${HINTS[k] || ''}</div><input type="range" id="${host.slice(1)}-i-${k}" min="${mn}" max="${mx}" step="${st}" aria-label="${l}"></div>`).join('');
+  defs.forEach(([k, l, mn, mx, st, f]) => {
+    const el = $(`#${host.slice(1)}-i-${k}`), key = () => (host === '#octl' ? sel + '.' : '') + k, put = () => { el.value = obj()[k]; $(`#${host.slice(1)}-v-${k}`).textContent = f(obj()[k]); el.style.setProperty('--p', (obj()[k] - mn) / (mx - mn) * 100 + '%'); const sg = $(`#${host.slice(1)}-s-${k}`), mine = !!(cur.set && cur.set[key()]); sg.textContent = mine ? 'You set' : 'Estimate'; sg.className = 'src' + (mine ? ' me' : ''); };
+    el.oninput = () => { obj()[k] = +el.value; (cur.set = cur.set || {})[key()] = true; put(); onSet(); }; put();
+  });
+}
+function openDecision(d) {
+  cur = d; sel = 0; prep(d); setV('ov');
+  show('edit');
+  $('#ttl').value = d.title; fitTtl(); $('#fresh').hidden = !d.fresh;
+  slider('#gctl', GC, () => cur.g, () => { persist(); queue(); });
+  $('#octl').innerHTML = ''; buildTree(); calc(); window.scrollTo({ top: 0 });
+}
+$('#freshOk').onclick = () => { cur.fresh = false; $('#fresh').hidden = true; persist(); };
+$('#freshApply').onclick = () => {
+  const sv = $('#qsSav').value, su = $('#qsSur').value;
+  if (sv === '' && su === '') { $('#qsSav').focus(); return; }
+  const clamp = (k, v) => { const d = GC.find(x => x[0] === k); return Math.min(d[3], Math.max(d[2], v)); };
+  cur.set = cur.set || {};
+  if (sv !== '') { cur.g.sav = clamp('sav', +sv); cur.set.sav = true; prof.sav = cur.g.sav; }
+  if (su !== '') { cur.g.sur = clamp('sur', +su); cur.set.sur = true; prof.sur = cur.g.sur; }
+  if (sv !== '' && su !== '') prof.set = true;
+  store('mirror.profile', prof);
+  cur.fresh = false; $('#fresh').hidden = true;
+  slider('#gctl', GC, () => cur.g, () => { persist(); queue(); });
+  persist(); queue(); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+function fitTtl() { const t = $('#ttl'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+$('#ttl').oninput = () => { cur.title = $('#ttl').value; fitTtl(); persist(); };
+$('#ttl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
+$('#back').onclick = () => tab(from);
+
+function wrap(s) { const w = s.split(' '), a = []; let l = ''; w.forEach(x => { if ((l + ' ' + x).trim().length > 13 && l) { a.push(l); l = x; } else l = (l + ' ' + x).trim(); }); a.push(l); return a.slice(0, 2); }
+const curve = (x1, y1, x2, y2) => `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
+const RW = 68, PX = 104, PW = 96, OX = 250, OW = 148;
+const OUT = [['Pays off', 'var(--ok)'], ['Falls short', 'var(--tx2)'], ['Doesn’t work out', 'var(--warn)']];
+function buildTree() {
+  const K = cur.o.length, Ht = K * 150, mid = Ht / 2;
+  let s = `<rect class="nd root" x="0" y="${mid - 25}" width="${RW}" height="50" rx="14"/><text class="t rt" x="${RW / 2}" y="${mid - 6}" text-anchor="middle">Your</text><text class="t rt" x="${RW / 2}" y="${mid + 11}" text-anchor="middle">decision</text>`;
+  cur.o.forEach((o, k) => {
+    const cy = 75 + k * 150, ls = wrap(o.name);
+    s += `<g class="tp" data-k="${k}" id="g${k}"><path class="ed" d="${curve(RW, mid, PX, cy)}" stroke-width="3"/><rect class="nd pn" x="${PX}" y="${cy - 24}" width="${PW}" height="48" rx="14"/>` +
+      ls.map((t, i) => `<text class="t pt" x="${PX + PW / 2}" y="${cy + (ls.length === 1 ? 0 : i ? 8 : -8)}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`).join('');
+    OUT.forEach(([lab, col], j) => {
+      const y = cy - 50 + j * 50;
+      s += `<path class="ed" id="o${k}${j}" d="${curve(PX + PW, cy, OX, y)}" stroke-width="2"/><rect class="nd" x="${OX}" y="${y - 19}" width="${OW}" height="38" rx="12"/><text class="pct" id="p${k}${j}" x="${OX + 12}" y="${y - 3}" dominant-baseline="central"></text><text class="lab" x="${OX + 56}" y="${y - 3}" dominant-baseline="central">${lab}</text><rect class="bar" id="b${k}${j}" x="${OX + 12}" y="${y + 9}" width="0" height="3" rx="1.5" fill="${col}"/>`;
+    });
+    s += '</g>';
+  });
+  $('#tree').setAttribute('viewBox', `0 0 400 ${Ht}`); $('#tree').innerHTML = s;
+}
+$('#tree').onclick = e => { const g = e.target.closest('.tp'); if (g) pick(+g.dataset.k); };
+function pick(k) { sel = k; paintSel(); drawOpt(); drawSens(); if (WH) drawWhy(); }
+function paintSel() { cur.o.forEach((o, k) => $('#g' + k).classList.toggle('sel', k === sel)); document.querySelectorAll('.sc').forEach((b, k) => b.setAttribute('aria-pressed', k === sel)); }
+function drawOpt() {
+  $('#oh').textContent = `Assumptions for “${cur.o[sel].name}”`;
+  slider('#octl', OC, () => cur.o[sel], () => { persist(); queue(); });
+}
+
+let WH = null;
+const rg = (a, b) => { const x = Math.round(a * 100), y = Math.round(b * 100); return x >= y ? x + '%' : x + '–' + y + '%'; };
+const bv = (a, b) => { const t = rg(a, b); return `<b${t.includes('–') ? ' style="font-size:19px;padding-top:3px"' : ''}>${t}</b>`; };
+function spread(g, o, k, x) {
+  const set = cur.set || {}; let tl = x.th, th = x.th, rl = x.ru, rh = x.ru;
+  SENS.forEach(([w, f]) => {
+    if (w === 'g' ? set[f] : set[k + '.' + f]) return;
+    [.8, 1.2].forEach(s => { const r = w === 'g' ? run({ ...g, [f]: g[f] * s }, o) : run(g, { ...o, [f]: Math.min(f === 'fail' ? 100 : 1e9, o[f] * s) }); tl = Math.min(tl, r.th); th = Math.max(th, r.th); rl = Math.min(rl, r.ru); rh = Math.max(rh, r.ru); });
+  });
+  return { tl, th, rl, rh };
+}
+function drawWhy() {
+  const g = cur.g, o = cur.o[sel], r = WH.rs[sel], set = cur.set || {};
+  const key = Object.fromEntries(SENS.map(([w, k, l]) => [l, [w, k]]));
+  const top = sens(g, o).slice(0, 3).map(s => { const [w, k] = key[s.l], mine = w === 'g' ? set[k] : set[sel + '.' + k], pts = Math.round(Math.max(Math.abs(s.up), Math.abs(s.dn)) * 100); return `<li><b>${esc(s.l)}</b>: a 25% swing moves the odds about ${pts} points. ${mine ? 'You set this.' : 'Still a guess, so check it first.'}</li>`; }).join('');
+  const un = SENS.filter(([w, k]) => !(w === 'g' ? set[k] : set[sel + '.' + k])).length;
+  $('#whyBody').innerHTML = `<p class="small" style="margin-top:10px">Whatif plays out ${N.toLocaleString()} futures for “${esc(o.name)}”, with costs, payoff and timing varying each time. It counts the ones where you end up with more cash than if you changed nothing: ${rg(r.tl, r.th)} of them at ${HL(HZ)}.</p><div class="gh grp">What drives it most</div><ul class="small" style="margin:6px 0 0 18px;line-height:1.5">${top}</ul><p class="small" style="margin-top:10px">${un ? `The range comes from the ${un} of ${SENS.length} inputs you haven’t set yet. Set them and it narrows.` : 'You’ve set every input, so the number is as firm as your inputs.'}</p>`;
+}
+function shareData() {
+  const res = WH.res, rs = WH.rs; let bt = 0; res.forEach((x, k) => { if (x.th > res[bt].th) bt = k; });
+  return { title: cur.title || 'My decision', hz: HL(HZ), bt, rows: cur.o.map((o, k) => ({ name: o.name, odds: rg(rs[k].tl, rs[k].th), mid: (rs[k].tl + rs[k].th) / 2, risk: rg(rs[k].rl, rs[k].rh) })) };
+}
+function shareText() {
+  const s = shareData(), b = s.rows[s.bt];
+  return `${s.title}\nBest path: ${b.name}. It beats staying put in ${b.odds} of simulated futures at ${s.hz}, with ${b.risk} risk of running out of money.\nBased on my own assumptions, not a prediction. Made with Whatif.`;
+}
+function shareImage() {
+  const s = shareData(), W = 1080, Hh = 1350, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const x = c.getContext('2d'), F = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  const wrapT = (t, max, font) => { x.font = font; const w = t.split(' '), L = []; let l = ''; w.forEach(a => { const n = l ? l + ' ' + a : a; if (x.measureText(n).width > max && l) { L.push(l); l = a; } else l = n; }); L.push(l); return L; };
+  x.fillStyle = '#f5f5f7'; x.fillRect(0, 0, W, Hh);
+  x.fillStyle = '#fff'; x.beginPath(); if (x.roundRect) x.roundRect(60, 60, W - 120, Hh - 120, 40); else x.rect(60, 60, W - 120, Hh - 120); x.fill();
+  let y = 150;
+  x.fillStyle = '#86868b'; x.font = `600 28px ${F}`; x.fillText('MIRROR', 120, y); y += 80;
+  x.fillStyle = '#1d1d1f';
+  wrapT(s.title, 840, `700 58px ${F}`).slice(0, 3).forEach(l => { x.font = `700 58px ${F}`; x.fillText(l, 120, y); y += 70; });
+  y += 30;
+  x.fillStyle = '#86868b'; x.font = `500 32px ${F}`; x.fillText('Best path: ' + s.rows[s.bt].name, 120, y); y += 160;
+  x.fillStyle = '#0071e3'; x.font = `800 150px ${F}`; x.fillText(s.rows[s.bt].odds, 120, y); y += 56;
+  x.fillStyle = '#86868b'; x.font = `500 32px ${F}`; x.fillText(`chance it beats staying put at ${s.hz}`, 120, y); y += 90;
+  s.rows.slice(0, 4).forEach((r, i) => {
+    x.fillStyle = '#1d1d1f'; x.font = `600 34px ${F}`; x.fillText(r.name, 120, y);
+    x.textAlign = 'right'; x.fillText(r.odds, W - 120, y); x.textAlign = 'left';
+    x.fillStyle = '#e8e8ed'; x.fillRect(120, y + 22, W - 240, 14);
+    x.fillStyle = i === s.bt ? '#0071e3' : '#aeaeb2'; x.fillRect(120, y + 22, Math.max(6, r.mid * (W - 240)), 14);
+    y += 100;
+  });
+  x.fillStyle = '#86868b'; x.font = `400 26px ${F}`; x.fillText('Based on my own assumptions. Not a prediction or financial advice.', 120, Hh - 150);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+$('#shImg').onclick = async () => {
+  const m = $('#shMsg'); if (!WH) return;
+  try {
+    const dl = typeof claude === 'undefined' ? null : await claude.use('downloads');
+    if (!dl) { m.textContent = 'Saving isn’t available here. Try Copy summary.'; return; }
+    await dl.save({ filename: 'whatif-decision.png', data: await shareImage() });
+    m.textContent = 'Saved.';
+  } catch (e) { m.textContent = e && e.code === 'declined' ? '' : 'Couldn’t save the image. Try Copy summary.'; }
+};
+$('#shTxt').onclick = async () => {
+  if (!WH) return; const t = shareText(), m = $('#shMsg');
+  try { await navigator.clipboard.writeText(t); m.textContent = 'Copied.'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); m.textContent = ok ? 'Copied.' : 'Couldn’t copy here.'; }
+};
+function calc() {
+  $('#hzt').textContent = HL(HZ);
+  const g = cur.g, lim = g.tol / 100, res = cur.o.map(o => fixSt(run(g, o)));
+  const rs = cur.o.map((o, k) => spread(g, o, k, res[k])); WH = { res, rs };
+  let bt = 0, bs = 0, bm = 0; res.forEach((x, k) => { if (x.th > res[bt].th) bt = k; if (x.ru < res[bs].ru) bs = k; if (x.med > res[bm].med) bm = k; });
+  $('#cards').innerHTML = cur.o.map((o, k) => {
+    const x = res[k], tags = [];
+    if (k === bt) tags.push('<span class="tag">Best odds</span>'); if (k === bs) tags.push('<span class="tag">Safest</span>');
+    tags.push(x.ru <= lim ? '<span class="tag ok">Within your limit</span>' : '<span class="tag warn">Above your limit</span>');
+    return `<button class="sc" data-k="${k}" aria-pressed="${k === sel}"><div class="top"><h3>${esc(o.name)}</h3><div class="tags">${tags.join('')}</div></div><p class="small">${esc(o.desc)}</p>
+    <div class="m"><div>${bv(rs[k].tl, rs[k].th)}<span>Beats staying put</span></div><div>${bv(rs[k].rl, rs[k].rh)}<span>Run out of money at some point</span></div><div><b>${money(x.med)}</b><span>Typical cash at ${HL(HZ)}</span></div></div>
+    <div class="rng">Likely range: ${money(x.lo)} to ${money(x.hi)}. Staying put: ${money(x.base)}.</div></button>`;
+  }).join('');
+  document.querySelectorAll('.sc').forEach(b => b.onclick = () => pick(+b.dataset.k));
+  cur.o.forEach((o, k) => [res[k].th, res[k].st, res[k].fl].forEach((v, j) => {
+    $('#p' + k + j).textContent = pc(v); $('#b' + k + j).setAttribute('width', Math.max(0, v * (OW - 24))); $('#o' + k + j).setAttribute('stroke-width', (1 + v * 9).toFixed(1));
+  }));
+  const within = cur.o.filter((o, k) => res[k].ru <= lim).map(o => o.name);
+  const list = within.length === 2 ? within.join(' and ') : within.join(', ').replace(/, ([^,]*)$/, ', and $1');
+  const B = res[bt], nm = cur.o[bt].name, inLim = B.ru <= lim, inN = Math.round(B.th * 10), q = rs[bt], a10 = Math.round(q.tl * 10), b10 = Math.round(q.th * 10), cnt = a10 < b10 ? `roughly ${a10} to ${b10}` : `about ${inN}`;
+  const head = B.th >= .5 ? `${nm} is your strongest path.` : B.th >= .3 ? `${nm} is your best path, but it’s far from certain.` : 'None of these paths is likely to beat staying put.';
+  let body = `In ${cnt} of 10 simulated futures, ${nm} comes out ahead of staying put by ${HL(HZ)}. `;
+  if (inLim) body += `It keeps your risk of running out of money at ${pc(B.ru)}, inside the ${g.tol}% you said you’d accept.`;
+  else if (within.length) body += `But it carries a ${pc(B.ru)} risk of running out of money, above your ${g.tol}% limit. ${cur.o[bs].name} is the safer choice at ${pc(res[bs].ru)}.`;
+  else body += `But it carries a ${pc(B.ru)} risk of running out of money, above your ${g.tol}% limit, and so do the other paths. More savings or lower costs is what changes that.`;
+  $('#read').innerHTML = `<span class="vh">${esc(head)}</span><span class="vb">${esc(body)}</span>`;
+  paintSel(); drawSens(); drawWhy();
+}
+function band(g, o) {
+  const cols = Array.from({ length: H }, () => new Float64Array(N)); sim(g, o, H, cols);
+  return cols.map(c => { c.sort(); return [c[N * .1 | 0], c[N >> 1], c[N * .9 | 0]]; });
+}
+function drawChart() {
+  const o = cur.o[sel], g = cur.g, s0 = g.sav - (o.wait ? 0 : o.up);
+  const rows = [[s0, s0, s0], ...band(g, o)], base = rows.map((_, t) => g.sav + g.sur * t);
+  const all = rows.flat().concat(base); let lo = Math.min(...all), hi = Math.max(...all);
+  if (hi - lo < 1) { hi += 500; lo -= 500; } const pad = (hi
