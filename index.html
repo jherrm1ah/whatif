@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Whatif</title>
-<script>setTimeout(function(){if(window.__whatifReady)return;var s=document.getElementById('splash');if(s)s.hidden=true;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#fff;color:#111;padding:32px 24px;font:16px/1.5 system-ui,sans-serif';d.innerHTML='<h2 style="margin:0 0 12px">Whatif didn’t finish loading</h2><p>The app file looks incomplete or damaged. Upload the full index.html again, then redeploy.</p>';document.body.appendChild(d)},6000)</script>
+<script>window.addEventListener('error',function(e){window.__wErr=(e.message||'error')+' (line '+e.lineno+':'+e.colno+')'});window.addEventListener('unhandledrejection',function(e){window.__wErr='promise: '+(e.reason&&e.reason.message||e.reason)})</script>
+<script>setTimeout(function(){if(window.__whatifReady)return;var s=document.getElementById('splash');if(s)s.hidden=true;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#fff;color:#111;padding:32px 24px;font:16px/1.5 system-ui,sans-serif';d.innerHTML='<h2 style="margin:0 0 12px">Whatif didn’t finish loading</h2><p>The app file looks incomplete or damaged. Upload the full index.html again, then redeploy.</p><pre style="white-space:pre-wrap;font-size:13px;color:#666">'+(window.__wErr||'No script error recorded.')+'\nLoaded lines: '+document.documentElement.outerHTML.split('\n').length+'</pre>';document.body.appendChild(d)},6000)</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--tx2:#6e6e73;--ln:rgba(0,0,0,.08);--ac:#0071e3;--acfg:#fff;--fill:rgba(120,120,128,.12);--ok:#248a3d;--warn:#b25000;--sh:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.06);color-scheme:light;
@@ -924,10 +925,4 @@ function calc() {
   const head = B.th >= .5 ? `${nm} is your strongest path.` : B.th >= .3 ? `${nm} is your best path, but it’s far from certain.` : 'None of these paths is likely to beat staying put.';
   let body = `In ${cnt} of 10 simulated futures, ${nm} comes out ahead of staying put by ${HL(HZ)}. `;
   if (inLim) body += `It keeps your risk of running out of money at ${pc(B.ru)}, inside the ${g.tol}% you said you’d accept.`;
-  else if (within.length) body += `But it carries a ${pc(B.ru)} risk of running out of money, above your ${g.tol}% limit. ${cur.o[bs].name} is the safer choice at ${pc(res[bs].ru)}.`;
-  else body += `But it carries a ${pc(B.ru)} risk of running out of money, above your ${g.tol}% limit, and so do the other paths. More savings or lower costs is what changes that.`;
-  $('#read').innerHTML = `<span class="vh">${esc(head)}</span><span class="vb">${esc(body)}</span>`;
-  paintSel(); drawSens(); drawWhy();
-}
-function band(g, o) {
-  const 
+  else if (within.length) body += `But it carries a ${pc(B.ru)} risk of running out of money
